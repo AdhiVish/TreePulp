@@ -12,34 +12,33 @@ import { Mark } from "@/components/Logo";
 export function About() {
   return (
     <>
-      <Seo title="About Us | TREE PULP & CO" description="TREE PULP & CO is an international SEO and digital marketing agency focused on editorial link building, search visibility and digital authority for technology and B2B brands." path="/about" />
-      <PageHero crumbs={[["/", "Home"], ["/about", "About Us"]]} tag="About us" title="Authority is earned. We help you earn it." grad={["earn", "it."]}
-        lead="TREE PULP & CO is a digital services agency helping international businesses improve online authority, search visibility and digital presence."
-        aside={<div className="hidden justify-end lg:flex"><div className="relative"><div className="absolute inset-0 -m-10 rounded-full" style={{ background: "radial-gradient(circle, rgba(121,88,245,.45), transparent 65%)" }} /><Mark size={260} animate /></div></div>} />
+      <Seo title="About Us | TREE PULP & CO" description="TREE PULP & CO is a young digital marketing agency helping businesses grow online with branding, websites, SEO, social media and ads." path="/about" />
+      <PageHero crumbs={[["/", "Home"], ["/about", "About Us"]]} tag="About us" title="We help businesses grow online." grad={["grow", "online."]}
+        lead="TREE PULP & CO is a new, hands-on marketing team. We make your brand look great, help people find you online and turn them into customers." />
 
       <section className="bg-white py-24 md:py-32" data-rail="Story" data-tone="light">
         <div className="wrap grid gap-14 lg:grid-cols-2">
           <Reveal>
             <span className="tag">Our story</span>
-            <h2 className="h-md mt-5">Like a tree, authority grows from strong roots and genuine connections.</h2>
+            <h2 className="h-md mt-5">Like a tree, a good business grows from strong roots.</h2>
           </Reveal>
           <Reveal delay={0.1} className="prose-tp">
-            <p>Our name reflects how we think about search: lasting visibility is grown, not manufactured. Every relevant publication that references your brand is a branch; every trustworthy connection strengthens the whole.</p>
-            <p>We specialise in SEO and backlink acquisition — editorial link building, guest posting, blogger outreach and international link building — supported by digital PR, content and SEO strategy.</p>
-            <p>We work primarily with technology, SaaS, cybersecurity, VPN, privacy technology and fintech businesses in Europe, the UK, the USA, Switzerland and the Middle East.</p>
+            <p>That's where our name comes from. Real growth takes time and care — there are no shortcuts. Every good link, post and happy customer is a new branch that makes the whole tree stronger.</p>
+            <p>We do eight things: branding and design, SEO, backlinks, content, social media, websites, Google and Meta ads, and influencer marketing. Use one, or let us handle it all.</p>
+            <p>We work with start-ups and growing businesses in Europe, the UK, the USA, Switzerland and the Middle East.</p>
           </Reveal>
         </div>
       </section>
 
       <section className="bg-mist py-24 md:py-32" data-rail="Principles" data-tone="light">
         <div className="wrap">
-          <SectionHead tag="How we work" title="Principles we don't compromise on." grad={["don't", "compromise", "on."]} />
+          <SectionHead tag="How we work" title="What we stand for." grad={["stand", "for."]} />
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {[
-              ["shield", "Quality over volume", "We would rather secure one relevant editorial link than ten that carry risk."],
-              ["eye", "Radical transparency", "You see every publisher, URL, anchor and status — and approve shortlists first."],
-              ["globe", "Local nuance", "Market-specific publishers, languages and expectations in every campaign."],
-              ["msg", "Clear communication", "Professional English, responsive updates and a single point of contact."],
+              ["shield", "Quality first", "We'd rather do one thing really well than ten things badly."],
+              ["eye", "Total honesty", "You see everything we do, and you approve the big decisions first."],
+              ["globe", "Local know-how", "The right language and style for every country you sell in."],
+              ["msg", "Easy to reach", "Quick replies, plain English and one person to talk to."],
             ].map(([k, t, d], i) => (
               <Reveal key={t} delay={i * 0.06}>
                 <div className="card h-full p-7"><IconTile k={k as never} /><p className="font-h mt-5 text-[20px] font-bold tracking-[-0.03em]">{t}</p><p className="mt-2 text-[14.5px] leading-relaxed text-mut">{d}</p></div>
@@ -52,12 +51,12 @@ export function About() {
       <section className="dark py-24 md:py-32" data-rail="Won't do">
         <div className="wrap grid gap-12 lg:grid-cols-2 lg:items-center">
           <div>
-            <Reveal><span className="tag">Our commitments</span></Reveal>
+            <Reveal><span className="tag">Our promise</span></Reveal>
             <h2 className="h-md mt-5">What we will never do.</h2>
-            <Reveal delay={0.1}><p className="lead mt-5 max-w-md text-mutd">The shortcuts that put brands at risk have no place in our work.</p></Reveal>
+            <Reveal delay={0.1}><p className="lead mt-5 max-w-md text-mutd">Some shortcuts can get your business in trouble. We never take them.</p></Reveal>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            {["Private blog networks (PBNs)", "Link farms or link exchanges", "Hacked or injected links", "Automated, mass outreach", "Fake testimonials or metrics", "Hidden placements in reports"].map((x, i) => (
+            {["Spammy or fake websites", "Buying cheap bulk links", "Fake followers or likes", "Copy-paste mass messages", "Made-up numbers or results", "Hiding anything in reports"].map((x, i) => (
               <Reveal key={x} delay={i * 0.05}><div className="glass flex items-center gap-3 p-5 text-[15px]"><Ban size={18} className="shrink-0 text-[#ff8da4]" /> {x}</div></Reveal>
             ))}
           </div>
@@ -66,7 +65,7 @@ export function About() {
 
       <section className="bg-white py-24 md:py-32" data-rail="Markets" data-tone="light">
         <div className="wrap">
-          <SectionHead tag="Where we work" title="International from day one." grad={["day", "one."]} />
+          <SectionHead tag="Where we work" title="We work worldwide." grad={["worldwide."]} />
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {BRAND.markets.map((m, i) => (
               <Reveal key={m} delay={i * 0.05}><div className="card flex h-full flex-col justify-between gap-10 p-6"><Globe2 className="text-violet" /><p className="font-h text-[20px] font-bold tracking-[-0.03em]">{m}</p></div></Reveal>
@@ -84,10 +83,10 @@ export function About() {
 export function ServicesIndex() {
   return (
     <>
-      <Seo title="Services | SEO, Link Building & Digital PR | TREE PULP & CO" description="SEO and backlink acquisition, guest posting, international SEO, digital PR, influencer marketing, content marketing and SEO audits for international B2B brands." path="/services" />
-      <PageHero crumbs={[["/", "Home"], ["/services", "Services"]]} tag="Services" title="Everything that builds search authority." grad={["search", "authority."]}
+      <Seo title="Services | TREE PULP & CO" description="Branding, SEO, backlinks, content, social media, websites, Google & Meta ads and influencer marketing for growing businesses." path="/services" />
+      <PageHero crumbs={[["/", "Home"], ["/services", "Services"]]} tag="Services" title="Everything you need to grow online." grad={["grow", "online."]}
         lead="From brand identity to backlinks — eight services that build how your business looks, ranks and grows online.">
-        <BtnLink to="/contact">Request a Quote</BtnLink>
+        <BtnLink to="/contact">Get a free quote</BtnLink>
       </PageHero>
       <section className="py-24" data-rail="Services">
         <div className="wrap">
@@ -115,6 +114,8 @@ export function ServicePage() {
   };
   if (!s) return MOVED[slug] ? <Navigate to={`/services/${MOVED[slug]}`} replace /> : <NotFound />;
   const flagship = s.slug === SERVICES[0].slug;
+  // the link-quality explainer + sample report belong on the backlinks page
+  const links = s.slug === "backlink-acquisition";
   const others = SERVICES.filter((x) => x.slug !== s.slug).slice(0, 3);
   const ld = {
     "@context": "https://schema.org",
@@ -128,17 +129,17 @@ export function ServicePage() {
   return (
     <>
       <Seo title={s.meta.title} description={s.meta.description} path={`/services/${s.slug}`} jsonLd={ld} />
-      <PageHero crumbs={[["/", "Home"], ["/services", "Services"], [`/services/${s.slug}`, s.name]]} tag={flagship ? "Primary expertise" : s.name} title={s.headline}
+      <PageHero crumbs={[["/", "Home"], ["/services", "Services"], [`/services/${s.slug}`, s.name]]} tag={s.name} title={s.headline}
         grad={s.headline.split(" ").slice(-2).filter((w) => w.length > 3)} lead={s.intro}
         aside={
           <div className="glass hidden p-6 lg:block">
-            <p className="mono text-[11px] tracking-[.14em] text-lilac uppercase">What you receive</p>
+            <p className="mono text-[11px] tracking-[.14em] text-lilac uppercase">What you get</p>
             <ul className="mt-4 flex flex-col gap-3">
               {s.deliverables.map((d) => <li key={d} className="flex items-start gap-3 text-[14.5px] text-[#d6daea]"><Check size={16} className="mt-1 shrink-0 text-mint" />{d}</li>)}
             </ul>
           </div>
         }>
-        <BtnLink to="/contact">Discuss Your Project</BtnLink>
+        <BtnLink to="/contact">Let's talk</BtnLink>
         <BtnLink to="/services" ghost>All services</BtnLink>
       </PageHero>
 
@@ -155,8 +156,7 @@ export function ServicePage() {
       {/* capabilities */}
       <section className="bg-mist py-24 md:py-32" data-rail="Capabilities" data-tone="light">
         <div className="wrap">
-          <SectionHead tag={flagship ? "Full capability" : "What's included"} title={flagship ? "Every part of link acquisition, handled." : "What's included."} grad={flagship ? ["handled."] : ["included."]}
-            text={flagship ? "From competitor research to live-link monitoring — one accountable team." : undefined} />
+          <SectionHead tag="What's included" title="What we do for you." grad={["for", "you."]} />
           <SpotGroup className={"grid gap-4 md:grid-cols-2 " + (flagship ? "lg:grid-cols-3" : "lg:grid-cols-4")}>
             {s.includes.map((x, i) => (
               <Reveal key={x.title} delay={(i % 3) * 0.06}>
@@ -170,10 +170,10 @@ export function ServicePage() {
             {flagship && (
               <Reveal delay={0.12}>
                 <Link to="/contact" className="group flex h-full min-h-[220px] flex-col justify-between rounded-[24px] p-7 text-white" style={{ background: "var(--grad-deep)" }}>
-                  <span className="mono text-[11px] tracking-[.14em] text-white/75 uppercase">Tailored scope</span>
+                  <span className="mono text-[11px] tracking-[.14em] text-white/75 uppercase">Made for you</span>
                   <div>
-                    <p className="font-h text-[22px] leading-snug font-bold tracking-[-0.03em]">Need a specific mix of markets and placements?</p>
-                    <span className="mt-4 inline-flex items-center gap-2 text-[14.5px] font-semibold">Request a Quote <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" /></span>
+                    <p className="font-h text-[22px] leading-snug font-bold tracking-[-0.03em]">Need something a little different?</p>
+                    <span className="mt-4 inline-flex items-center gap-2 text-[14.5px] font-semibold">Ask us <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" /></span>
                   </div>
                 </Link>
               </Reveal>
@@ -182,12 +182,12 @@ export function ServicePage() {
         </div>
       </section>
 
-      {flagship && <PlacementAnatomy />}
-      {flagship && <SampleReport />}
+      {links && <PlacementAnatomy />}
+      {links && <SampleReport />}
 
       <section className="dark-deep py-24 md:py-32" data-rail="Process">
         <div className="wrap">
-          <SectionHead dark center tag="How it works" title="A transparent, approval-led process." grad={["approval-led", "process."]} />
+          <SectionHead dark center tag="How it works" title="Simple steps, no surprises." grad={["no", "surprises."]} />
           <ProcessFlow />
         </div>
       </section>
@@ -195,14 +195,14 @@ export function ServicePage() {
       <section className="bg-white py-24 md:py-32" data-rail="Fit" data-tone="light">
         <div className="wrap grid gap-12 lg:grid-cols-2">
           <div>
-            <Reveal><span className="tag">Best suited for</span></Reveal>
-            <h2 className="h-md mt-5">Built for ambitious, international brands.</h2>
+            <Reveal><span className="tag">Great for</span></Reveal>
+            <h2 className="h-md mt-5">Who this is for.</h2>
             <ul className="mt-8 flex flex-col gap-3">
               {s.fit.map((f) => <Reveal as="li" key={f}><div className="flex items-center gap-3 rounded-2xl border border-line bg-mist px-5 py-4 text-[15.5px] font-medium"><Check size={18} className="text-violet" /> {f}</div></Reveal>)}
             </ul>
           </div>
           <div>
-            <Reveal><span className="tag">Questions</span></Reveal>
+            <Reveal><span className="tag">Common questions</span></Reveal>
             <div className="mt-6"><Faq items={s.faqs} /></div>
           </div>
         </div>
@@ -210,7 +210,7 @@ export function ServicePage() {
 
       <section className="bg-mist py-20" data-tone="light">
         <div className="wrap">
-          <p className="mono mb-6 text-[11px] tracking-[.14em] text-mut uppercase">Related services</p>
+          <p className="mono mb-6 text-[11px] tracking-[.14em] text-mut uppercase">You might also need</p>
           <div className="grid gap-4 md:grid-cols-3">
             {others.map((o) => (
               <Link key={o.slug} to={`/services/${o.slug}`} className="card group flex items-center gap-4 p-5">
@@ -227,19 +227,19 @@ export function ServicePage() {
 
 function PlacementAnatomy() {
   const pins = [
-    { t: "Relevant publication", d: "Topically aligned with your category and audience." },
-    { t: "Contextual placement", d: "Inside body copy, surrounded by supporting content." },
-    { t: "Natural anchor text", d: "Planned for a healthy profile; verified on publish." },
-    { t: "Indexed & monitored", d: "Checked for indexation, status and attribute changes." },
+    { t: "Related website", d: "The website is about your kind of business." },
+    { t: "Inside a real article", d: "Your link sits in the text, not hidden at the bottom." },
+    { t: "Natural wording", d: "The linked words read naturally in the sentence." },
+    { t: "Live and checked", d: "Google can see it, and we keep checking it stays up." },
   ];
   return (
     <section className="dark relative overflow-hidden py-24 md:py-32" data-rail="Quality">
       <div className="gridlines pointer-events-none absolute inset-0" />
       <div className="wrap relative grid items-center gap-14 lg:grid-cols-[1fr_1.2fr]">
         <div>
-          <Reveal><span className="tag">Anatomy of a quality placement</span></Reveal>
-          <h2 className="h-md mt-5">What we check before a link reaches your report.</h2>
-          <Reveal delay={0.1}><p className="lead mt-5 text-mutd">A link only counts when it is relevant, contextual, accurate and live. We verify all four.</p></Reveal>
+          <Reveal><span className="tag">What a good link looks like</span></Reveal>
+          <h2 className="h-md mt-5">4 things we check on every link.</h2>
+          <Reveal delay={0.1}><p className="lead mt-5 text-mutd">A link only helps you if it ticks all four boxes. We check every one.</p></Reveal>
           <ul className="mt-8 flex flex-col gap-4">
             {pins.map((p, i) => (
               <Reveal as="li" key={p.t} delay={i * 0.06}>
@@ -265,7 +265,7 @@ function PlacementAnatomy() {
               </Row>
               <div className="h-2.5 w-[86%] rounded-full bg-[#eceef5]" />
               <Row n={4}>
-                <div className="flex items-center gap-2 rounded-xl bg-[rgba(94,230,184,.12)] px-3 py-2.5 text-[13px] font-semibold text-[#0f9e6e]"><ShieldCheck size={16} /> Indexed · live · attributes verified</div>
+                <div className="flex items-center gap-2 rounded-xl bg-[rgba(94,230,184,.12)] px-3 py-2.5 text-[13px] font-semibold text-[#0f9e6e]"><ShieldCheck size={16} /> Live · checked · working</div>
               </Row>
             </div>
           </div>
@@ -287,33 +287,33 @@ function Row({ n, inline, children }: { n: number; inline?: boolean; children: R
 
 function SampleReport() {
   const rows = [
-    ["technology-publication.example", "Privacy", "Editorial", "Branded", "Live"],
-    ["security-journal.example", "Security", "Guest post", "Partial match", "Live"],
-    ["saas-review.example", "SaaS", "Contextual", "Topical", "Live"],
-    ["fintech-news.example", "Fintech", "Digital PR", "Branded", "Published"],
-    ["developer-magazine.example", "Cloud", "Editorial", "URL", "In review"],
+    ["technology-news.example", "Tech", "Article", "Brand name", "Live"],
+    ["security-blog.example", "Security", "Guest post", "Topic words", "Live"],
+    ["software-reviews.example", "Software", "Article", "Topic words", "Live"],
+    ["finance-news.example", "Finance", "News story", "Brand name", "Live"],
+    ["developer-magazine.example", "Cloud", "Article", "Web address", "Checking"],
   ];
   return (
     <section className="bg-white py-24 md:py-32" data-rail="Reporting" data-tone="light">
       <div className="wrap">
-        <SectionHead tag="Campaign reporting" title="Every placement, accounted for." grad={["accounted", "for."]} text="An illustration of our report layout. Real reports list every live URL so you can audit each placement yourself." />
+        <SectionHead tag="Your report" title="See every link we get you." grad={["get", "you."]} text="This is an example of our report. Your real report lists every live link, so you can check each one yourself." />
         <Reveal>
           <div className="overflow-hidden rounded-[24px] border border-line bg-white shadow-[0_40px_80px_-50px_rgba(17,24,45,.4)]">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-mist px-6 py-4">
-              <p className="font-h font-bold">Placement report <span className="mono ml-2 rounded-full bg-violet/10 px-2 py-1 text-[10.5px] text-violet uppercase">Sample layout</span></p>
-              <p className="mono text-[12px] text-mut">Illustrative data only</p>
+              <p className="font-h font-bold">Link report <span className="mono ml-2 rounded-full bg-violet/10 px-2 py-1 text-[10.5px] text-violet uppercase">Example</span></p>
+              <p className="mono text-[12px] text-mut">Example data only</p>
             </div>
             <div className="overflow-x-auto no-scrollbar">
               <table className="w-full min-w-[720px] text-left text-[14px]">
                 <thead className="mono text-[11px] tracking-[.08em] text-mut uppercase">
-                  <tr>{["Publication", "Niche", "Type", "Anchor", "Attributes", "Status"].map((h) => <th key={h} className="px-6 py-3 font-medium">{h}</th>)}</tr>
+                  <tr>{["Website", "Topic", "Type", "Linked words", "Checked", "Status"].map((h) => <th key={h} className="px-6 py-3 font-medium">{h}</th>)}</tr>
                 </thead>
                 <tbody>
                   {rows.map((r, i) => (
                     <motion.tr key={r[0]} className="border-t border-line" initial={{ opacity: 0, x: -10 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.07 }}>
                       <td className="px-6 py-4 font-medium">{r[0]}</td><td className="px-6 py-4 text-mut">{r[1]}</td><td className="px-6 py-4 text-mut">{r[2]}</td><td className="px-6 py-4 text-mut">{r[3]}</td>
-                      <td className="px-6 py-4"><span className="mono rounded bg-mist px-2 py-1 text-[11.5px]">verified</span></td>
-                      <td className="px-6 py-4"><span className={"inline-flex items-center gap-1.5 font-semibold " + (r[4] === "In review" ? "text-violet" : "text-[#0f9e6e]")}><span className="h-1.5 w-1.5 rounded-full bg-current" />{r[4]}</span></td>
+                      <td className="px-6 py-4"><span className="mono rounded bg-mist px-2 py-1 text-[11.5px]">✓ yes</span></td>
+                      <td className="px-6 py-4"><span className={"inline-flex items-center gap-1.5 font-semibold " + (r[4] === "Checking" ? "text-violet" : "text-[#0f9e6e]")}><span className="h-1.5 w-1.5 rounded-full bg-current" />{r[4]}</span></td>
                     </motion.tr>
                   ))}
                 </tbody>
@@ -334,15 +334,15 @@ export function Insights() {
   const [lead, ...rest] = POSTS;
   return (
     <>
-      <Seo title="Insights | SEO & Link Building Blog | TREE PULP & CO" description="Articles on SEO, link building, digital PR and international digital marketing from the TREE PULP & CO team." path="/insights" />
-      <PageHero crumbs={[["/", "Home"], ["/insights", "Insights"]]} tag="Insights" title="Thinking on search, links and growth." grad={["links", "and", "growth."]} lead="Practical perspectives on SEO, link building, digital PR and international digital marketing." />
+      <Seo title="Blog | TREE PULP & CO" description="Simple tips on SEO, links, social media and growing your business online." path="/insights" />
+      <PageHero crumbs={[["/", "Home"], ["/insights", "Insights"]]} tag="Blog" title="Simple tips to grow online." grad={["grow", "online."]} lead="Easy-to-read advice on getting found on Google, social media and marketing your business." />
       <section className="bg-mist py-24" data-rail="Articles" data-tone="light">
         <div className="wrap">
           <Reveal>
             <Link to={`/insights/${lead.slug}`} className="card group grid gap-3 p-3 md:grid-cols-2">
               <PostCover p={lead} tall />
               <div className="flex flex-col justify-center p-5 md:p-8">
-                <p className="mono text-[11px] tracking-[.14em] text-violet uppercase">Latest · {lead.category}</p>
+                <p className="mono text-[11px] tracking-[.14em] text-violet uppercase">Newest · {lead.category}</p>
                 <h2 className="font-h mt-3 text-[clamp(26px,2.8vw,38px)] leading-tight tracking-[-0.035em] group-hover:text-violet">{lead.title}</h2>
                 <p className="mt-4 text-[15.5px] leading-relaxed text-mut">{lead.excerpt}</p>
                 <p className="mt-5 text-[13.5px] text-mut">{fmtDate(lead.date)} · {lead.read}</p>
@@ -370,14 +370,14 @@ export function PostPage() {
       <PageHero crumbs={[["/", "Home"], ["/insights", "Insights"], [`/insights/${p.slug}`, p.category]]} tag={`${p.category} · ${p.read}`} title={p.title} lead={p.excerpt} />
       <article className="bg-white py-20" data-tone="light" data-rail="Article">
         <div className="wrap max-w-[780px]">
-          <p className="mb-10 text-[14px] text-mut">Published {fmtDate(p.date)} by the TREE PULP &amp; CO team</p>
+          <p className="mb-10 text-[14px] text-mut">Written {fmtDate(p.date)} by the TREE PULP &amp; CO team</p>
           <div className="prose-tp">
             {p.body.map((b, i) => b.h ? <h2 key={i}>{b.h}</h2> : b.list ? <ul key={i}>{b.list.map((l) => <li key={l}>{l}</li>)}</ul> : <p key={i}>{b.p}</p>)}
           </div>
           <div className="mt-14 rounded-[22px] bg-navy p-8 text-white">
-            <p className="font-h text-[22px] font-bold tracking-[-0.03em]">Want this applied to your brand?</p>
-            <p className="mt-2 text-mutd">We'll review your backlink profile and share where the opportunities are.</p>
-            <div className="mt-6"><BtnLink to="/contact">Discuss Your Project</BtnLink></div>
+            <p className="font-h text-[22px] font-bold tracking-[-0.03em]">Want help with this?</p>
+            <p className="mt-2 text-mutd">Tell us about your business and we'll show you where you can grow.</p>
+            <div className="mt-6"><BtnLink to="/contact">Let's talk</BtnLink></div>
           </div>
         </div>
       </article>
@@ -393,9 +393,9 @@ export function PostPage() {
 export function ContactPage() {
   return (
     <>
-      <Seo title="Contact Us | Discuss Your Project | TREE PULP & CO" description="Tell us about your SEO, link building or digital PR project. Tailored proposals for international businesses — no fixed packages." path="/contact" />
-      <PageHero crumbs={[["/", "Home"], ["/contact", "Contact Us"]]} tag="Contact us" title="Let's build your authority, together." grad={["authority,", "together."]}
-        lead="Share your goals, markets and requirements. A specialist will reply within one business day with a tailored approach." />
+      <Seo title="Contact Us | TREE PULP & CO" description="Tell us about your business. We'll reply within one working day with a plan and price made for you." path="/contact" />
+      <PageHero crumbs={[["/", "Home"], ["/contact", "Contact Us"]]} tag="Contact us" title="Let's grow your business together." grad={["together."]}
+        lead="Tell us a bit about your business and what you need. We'll reply within one working day." />
       <section className="bg-mist py-20 md:py-28" data-rail="Enquiry" data-tone="light">
         <div className="wrap grid gap-10 lg:grid-cols-[1fr_1.6fr]">
           <div className="flex flex-col gap-4">
@@ -406,13 +406,13 @@ export function ContactPage() {
             <div className="card !transform-none p-7">
               <p className="font-h text-[19px] font-bold tracking-[-0.02em]">What happens next</p>
               <ol className="mt-5 flex flex-col gap-4">
-                {["We review your enquiry and website", "A short discovery call to understand goals", "You receive a tailored proposal and quote"].map((x, i) => (
+                {["We read your message and look at your website", "We have a short call to understand your goals", "You get a clear plan and price"].map((x, i) => (
                   <li key={x} className="flex gap-3 text-[14.5px] text-mut"><span className="font-h grid h-7 w-7 shrink-0 place-items-center rounded-full bg-violet/10 text-[12px] font-bold text-violet">{i + 1}</span>{x}</li>
                 ))}
               </ol>
             </div>
             <div className="rounded-[24px] bg-navy p-7 text-white">
-              <p className="mono text-[11px] tracking-[.14em] text-lilac uppercase">Markets we serve</p>
+              <p className="mono text-[11px] tracking-[.14em] text-lilac uppercase">Where we work</p>
               <div className="mt-4 flex flex-wrap gap-2">{BRAND.markets.map((m) => <span key={m} className="chip">{m}</span>)}</div>
             </div>
           </div>
@@ -420,7 +420,7 @@ export function ContactPage() {
         </div>
       </section>
       <section className="bg-white py-24" data-rail="FAQs" data-tone="light">
-        <div className="wrap max-w-4xl"><SectionHead center tag="Before you ask" title="Common questions." grad={["questions."]} /><Faq items={HOME_FAQS.slice(1, 6)} /></div>
+        <div className="wrap max-w-4xl"><SectionHead center tag="Questions" title="Good to know." grad={["know."]} /><Faq items={HOME_FAQS.slice(1, 6)} /></div>
       </section>
     </>
   );
@@ -463,7 +463,7 @@ export function NotFound() {
       <div className="gridlines absolute inset-0" />
       <div className="relative">
         <p className="font-h grad-text text-[clamp(100px,20vw,240px)] leading-none font-extrabold tracking-[-0.06em]">404</p>
-        <p className="font-h mt-4 text-[26px] font-bold">This link is broken — and we'd never report it as live.</p>
+        <p className="font-h mt-4 text-[26px] font-bold">Oops — this page doesn't exist.</p>
         <div className="mt-8 flex justify-center gap-3"><BtnLink to="/">Back to home</BtnLink><BtnLink to="/contact" ghost>Contact us</BtnLink></div>
       </div>
     </section>

@@ -10,7 +10,7 @@ import { Mark } from "./PillHeader";
  */
 
 const ABOUT_TEXT =
-  "TREE PULP & CO is a digital services agency helping international businesses strengthen online authority, search visibility and digital presence — through editorial relationships, careful strategy and complete transparency.";
+  "TREE PULP & CO is a young digital marketing agency. We help businesses look great online, get found on Google and win more customers — with creative ideas, honest work and results you can see.";
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -54,8 +54,8 @@ export function Finale({ onCookies }: { onCookies: () => void }) {
     <footer className="l-final sx" data-shape="8" data-side="right" data-bright="0.32">
       <div ref={marqueeRef} className="l-marquee" aria-hidden>
         <p>
-          <span>TREE PULP &amp; CO</span> <span className="l-dim">Where relevance meets</span> <span>authority</span>{" "}
-          <span className="l-dim">· Editorial · International · Verified ·</span>
+          <span>TREE PULP &amp; CO</span> <span className="l-dim">Helping you</span> <span>grow</span>{" "}
+          <span className="l-dim">· Creative · Digital · Results ·</span>
         </p>
       </div>
       <div className="l-wrap l-final-grid">
@@ -72,7 +72,7 @@ export function Finale({ onCookies }: { onCookies: () => void }) {
           </div>
         </div>
         <div className="l-final-cta">
-          <p className="l-final-q">Ready to strengthen your digital authority?</p>
+          <p className="l-final-q">Ready to grow your business?</p>
           <Link to="/contact" className="btn-pill btn-pill--dark">
             Start a project <span className="btn-pill-dot" />
           </Link>
@@ -110,7 +110,7 @@ export function Finale({ onCookies }: { onCookies: () => void }) {
           © {new Date().getFullYear()} {BRAND.name}
         </span>
         <Mark className="l-bottom-mark" />
-        <span>International SEO · Editorial Link Building · Digital PR</span>
+        <span>Branding · Websites · SEO · Social Media · Ads</span>
       </div>
     </footer>
   );

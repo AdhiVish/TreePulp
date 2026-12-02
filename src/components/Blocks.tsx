@@ -293,12 +293,12 @@ export function ContactForm({ dark }: { dark?: boolean }) {
     const er: typeof errs = {};
     if (f.name.trim().length < 2) er.name = "Please enter your full name.";
     if (!f.company.trim()) er.company = "Please enter your company name.";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) er.email = "Please enter a valid business email.";
-    else if (FREE_MAIL.test(f.email)) er.email = "Please use your business email address.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) er.email = "Please enter a valid email.";
+    else if (FREE_MAIL.test(f.email)) er.email = "Please use your work email.";
     if (f.website && !/^(https?:\/\/)?[\w-]+(\.[\w-]+)+/.test(f.website)) er.website = "Please enter a valid URL.";
     if (!f.service) er.service = "Please choose a service.";
-    if (f.message.trim().length < 20) er.message = "Please share a little more detail (20+ characters).";
-    if (!consent) er.consent = "Please confirm you have read the privacy notice.";
+    if (f.message.trim().length < 20) er.message = "Please tell us a little more (20+ characters).";
+    if (!consent) er.consent = "Please tick the box to agree.";
     setErrs(er);
     if (Object.keys(er).length) return;
     // spam protection: honeypot + minimum time on page (bots submit instantly)
@@ -327,8 +327,8 @@ export function ContactForm({ dark }: { dark?: boolean }) {
         <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 300, damping: 16 }} className="grid h-16 w-16 place-items-center rounded-full bg-violet text-white">
           <Check size={30} />
         </motion.span>
-        <p className="font-h mt-6 text-[26px] font-bold tracking-[-0.03em]">Thank you — enquiry received.</p>
-        <p className={"mt-2 max-w-sm text-[15px] " + (dark ? "text-mutd" : "text-mut")}>A specialist will review your requirements and reply within one business day.</p>
+        <p className="font-h mt-6 text-[26px] font-bold tracking-[-0.03em]">Thanks — we got your message!</p>
+        <p className={"mt-2 max-w-sm text-[15px] " + (dark ? "text-mutd" : "text-mut")}>We'll get back to you within one working day.</p>
       </div>
     );
   }
@@ -340,25 +340,25 @@ export function ContactForm({ dark }: { dark?: boolean }) {
       <div className="grid gap-5 md:grid-cols-2">
         <div className="field"><label htmlFor="f-name">Full Name *</label><input id="f-name" autoComplete="name" value={f.name} onChange={set("name")} /><E k="name" /></div>
         <div className="field"><label htmlFor="f-company">Company Name *</label><input id="f-company" autoComplete="organization" value={f.company} onChange={set("company")} /><E k="company" /></div>
-        <div className="field"><label htmlFor="f-email">Business Email *</label><input id="f-email" type="email" autoComplete="email" value={f.email} onChange={set("email")} /><E k="email" /></div>
+        <div className="field"><label htmlFor="f-email">Work Email *</label><input id="f-email" type="email" autoComplete="email" value={f.email} onChange={set("email")} /><E k="email" /></div>
         <div className="field"><label htmlFor="f-web">Website URL</label><input id="f-web" type="url" placeholder="https://" value={f.website} onChange={set("website")} /><E k="website" /></div>
         <div className="field">
-          <label htmlFor="f-svc">Service Required *</label>
+          <label htmlFor="f-svc">What do you need? *</label>
           <select id="f-svc" value={f.service} onChange={set("service")}>
             <option value="">Select a service</option>
             {SERVICES.map((s) => <option key={s.slug}>{s.name}</option>)}
-            <option>Not sure yet — advise me</option>
+            <option>Not sure yet — help me choose</option>
           </select>
           <E k="service" />
         </div>
         <div className="field">
-          <label htmlFor="f-mkt">Target Country / Market</label>
+          <label htmlFor="f-mkt">Which country are your customers in?</label>
           <input id="f-mkt" list="mkts" placeholder="e.g. Germany, UK, UAE" value={f.market} onChange={set("market")} />
           <datalist id="mkts">{[...BRAND.markets, "Germany", "France", "Nordics", "DACH", "Global"].map((m) => <option key={m} value={m} />)}</datalist>
         </div>
         <div className="field md:col-span-2">
-          <label htmlFor="f-msg">Project Requirements *</label>
-          <textarea id="f-msg" placeholder="Goals, target pages, timelines, markets, anything we should know." value={f.message} onChange={set("message")} />
+          <label htmlFor="f-msg">Tell us about your project *</label>
+          <textarea id="f-msg" placeholder="What do you want to achieve? Any deadlines? Anything else we should know?" value={f.message} onChange={set("message")} />
           <E k="message" />
         </div>
       </div>
@@ -369,16 +369,16 @@ export function ContactForm({ dark }: { dark?: boolean }) {
       <label className="mt-6 flex cursor-pointer items-start gap-3 text-[13.5px] leading-relaxed text-mut">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-[#7958f5]" />
         <span>
-          I agree that TREE PULP &amp; CO may use these details to respond to my enquiry, as described in the{" "}
-          <Link to="/privacy-policy" className="font-semibold text-violet underline underline-offset-2">Privacy Policy</Link>. We never share your data or add you to mailing lists without consent.
+          I agree that TREE PULP &amp; CO can use these details to reply to me, as explained in the{" "}
+          <Link to="/privacy-policy" className="font-semibold text-violet underline underline-offset-2">Privacy Policy</Link>. We never share your details or send you spam.
         </span>
       </label>
       <E k="consent" />
       <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
         <button type="submit" className="btn" disabled={state === "sending"}>
-          {state === "sending" ? "Sending…" : "Submit Enquiry"} <ArrowRight size={18} className="arr" />
+          {state === "sending" ? "Sending…" : "Send message"} <ArrowRight size={18} className="arr" />
         </button>
-        <p className="flex items-center gap-2 text-[13px] text-mut"><Lock size={14} /> Encrypted &amp; spam-protected</p>
+        <p className="flex items-center gap-2 text-[13px] text-mut"><Lock size={14} /> Safe &amp; private</p>
       </div>
       {state === "error" && <p className="err mt-4">Something went wrong. Please email us at {BRAND.email}.</p>}
     </form>
@@ -387,18 +387,18 @@ export function ContactForm({ dark }: { dark?: boolean }) {
 
 /* ================================================================ CTA band */
 
-export function CtaBand({ title = "Ready to Strengthen Your Digital Authority?", text = "Tell us about your markets and goals. We will reply with a tailored approach — no fixed packages, no obligation." }: { title?: string; text?: string }) {
+export function CtaBand({ title = "Ready to grow your business?", text = "Tell us what you need. We'll reply with a plan and price made for you — no pressure, no obligation." }: { title?: string; text?: string }) {
   return (
     <section className="dark-deep relative overflow-hidden py-24 md:py-32" data-rail="Contact">
       <div className="gridlines pointer-events-none absolute inset-0" />
       <div className="pointer-events-none absolute top-1/2 left-1/2 h-[900px] w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: "radial-gradient(circle, rgba(121,88,245,.38), transparent 60%)" }} />
       <div className="wrap relative text-center">
         <Reveal><span className="tag">Let's talk</span></Reveal>
-        <h2 className="h-lg mx-auto mt-6 max-w-4xl"><SplitWords text={title} grad={["Digital", "Authority?"]} /></h2>
+        <h2 className="h-lg mx-auto mt-6 max-w-4xl"><SplitWords text={title} grad={["your", "business?"]} /></h2>
         <Reveal delay={0.2}><p className="lead mx-auto mt-6 max-w-xl text-mutd">{text}</p></Reveal>
         <Reveal delay={0.3}>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
-            <BtnLink to="/contact">Request a Quote</BtnLink>
+            <BtnLink to="/contact">Get a free quote</BtnLink>
             <a href={`mailto:${BRAND.email}`} className="btn-ghost"><Mail size={17} /> {BRAND.email}</a>
           </div>
         </Reveal>

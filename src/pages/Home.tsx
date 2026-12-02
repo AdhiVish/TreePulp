@@ -14,7 +14,7 @@ import { Seo } from "@/lib/ui";
  *   6 galaxy · markets       7 atom · FAQ        (footer: bloom)
  */
 
-const WORDS = ["Editorial", "International", "Verified"];
+const WORDS = ["Creative", "Digital", "Results"];
 const st = (i: number) => ({ "--i": i }) as CSSProperties;
 
 function Faq() {
@@ -68,25 +68,25 @@ export default function Home() {
 
   return (
     <div className="dk">
-      <Seo title="TREE PULP & CO | International SEO & Editorial Link Building Agency" description={BRAND.tagline} path="/" />
+      <Seo title="TREE PULP & CO | Branding, Websites, SEO & Social Media for Growing Businesses" description={BRAND.tagline} path="/" />
 
       {/* 0 — hero (sphere) */}
       <section className="d-sec d-hero sx" data-shape="0" data-side="center" data-bright="1">
         <p className="d-chip sx-item" style={st(0)}>
-          <span className="d-chip-dot" /> International SEO &amp; Link Building Agency
+          <span className="d-chip-dot" /> Digital marketing for growing businesses
         </p>
         <h1 className="d-h1 sx-item" style={st(1)}>
-          Authority that <span className="d-dim">grows from the roots</span>
+          Grow your business <span className="d-dim">online</span>
         </h1>
         <p className="d-sub sx-item" style={st(2)}>
           {BRAND.tagline}
         </p>
         <div className="d-ctas sx-item" style={st(3)}>
           <Link to="/contact" className="btn-pill btn-pill--light">
-            Discuss your project <span className="btn-pill-dot" />
+            Let's talk <span className="btn-pill-dot" />
           </Link>
           <a href="#services" className="d-link">
-            Explore our services
+            See what we do
           </a>
         </div>
         <span className="d-scroll" aria-hidden>
@@ -101,8 +101,8 @@ export default function Home() {
             {WORDS[word]}
           </p>
           <div className="d-funnel-note sx-item" style={st(0)}>
-            <p className="d-label">How we earn links</p>
-            <p>Every placement is researched, pitched by hand and verified after it goes live — on publications your buyers already read. Never link farms or networks.</p>
+            <p className="d-label">How we help you grow</p>
+            <p>Creative ideas that get noticed. Digital skills that get you found. And results you can actually see — every month, in plain words.</p>
           </div>
           <div className="d-funnel-steps" aria-hidden>
             {WORDS.map((w, i) => (
@@ -122,11 +122,11 @@ export default function Home() {
               <span className="d-chip-dot" /> What we do
             </p>
             <h2 className="d-h2 sx-item" style={st(1)}>
-              Everything orbits <span className="d-dim">your authority</span>
+              Everything you need <span className="d-dim">to grow online</span>
             </h2>
           </div>
           <p className="d-p sx-item" style={st(2)}>
-            From brand identity to backlinks — eight services that build how your business looks, ranks and grows online.
+            From your logo to your Google ranking — eight services to help you look good, get found and win more customers.
           </p>
         </div>
         <ServiceTiles />
@@ -136,7 +136,7 @@ export default function Home() {
       <section className="d-sec d-helix sx" data-shape="3" data-side="center" data-bright="1">
         <div className="d-helix-l">
           <p className="d-label sx-item" style={st(0)}>
-            Our working process
+            How we work
           </p>
           <p className="d-num sx-item" style={st(1)}>
             0{PROCESS.length}
@@ -167,7 +167,7 @@ export default function Home() {
             0{BRAND.markets.length}
           </p>
           <p className="d-small sx-item" style={st(5)}>
-            Six steps from brief to verified placement, with your approval at every stage that matters.
+            Six simple steps from our first chat to your first results — and you approve every important step.
           </p>
         </div>
       </section>
@@ -177,14 +177,14 @@ export default function Home() {
         <div className="d-terrain-head">
           <div>
             <p className="d-chip sx-item" style={st(0)}>
-              <span className="d-chip-dot" /> Why choose us
+              <span className="d-chip-dot" /> Why us
             </p>
             <h2 className="d-h2 sx-item" style={st(1)}>
-              Everything revolves <span className="d-dim">around relevance</span>
+              Simple, honest <span className="d-dim">and made for you</span>
             </h2>
           </div>
           <p className="d-p sx-item" style={st(2)}>
-            The standards behind every placement — what international clients can expect from day one, and every month after.
+            What you can expect from us, from day one.
           </p>
         </div>
         <ul className="d-why">
@@ -207,7 +207,7 @@ export default function Home() {
           <h2 className="d-h2 sx-item" style={st(1)}>
             What clients <span className="d-dim">say about us</span>
           </h2>
-          <p className="d-sample sx-item" style={st(2)}>Sample reviews · placeholders until real client reviews are approved</p>
+          <p className="d-sample sx-item" style={st(2)}>Sample reviews · placeholders until we have real ones</p>
           <div className="d-reviews">
             {SAMPLE_REVIEWS.map((r, i) => (
               <figure key={r.role} className="d-review sx-item" style={st(i + 3)}>
@@ -247,7 +247,7 @@ export default function Home() {
             <span className="d-chip-dot" /> Insights
           </p>
           <h2 className="d-h2 sx-item" style={st(1)}>
-            Notes from <span className="d-dim">the outreach desk</span>
+            Tips to help <span className="d-dim">you grow</span>
           </h2>
           <div className="d-posts">
             {POSTS.map((p, i) => (
@@ -261,7 +261,7 @@ export default function Home() {
             ))}
           </div>
           <Link to="/insights" className="d-link d-more sx-item" style={st(7)}>
-            All insights
+            Read all articles
           </Link>
         </div>
       </section>
@@ -270,7 +270,7 @@ export default function Home() {
       <section className="d-sec d-galaxy sx" data-shape="6" data-side="center" data-bright="1">
         <div className="d-galaxy-top">
           <p className="d-chip sx-item" style={st(0)}>
-            <span className="d-chip-dot" /> International &amp; multilingual
+            <span className="d-chip-dot" /> Worldwide
           </p>
           <h2 className="d-h2 sx-item" style={st(1)}>
             One brand. <span className="d-dim">Every market.</span>
@@ -278,7 +278,7 @@ export default function Home() {
         </div>
         <div className="d-galaxy-low">
           <p className="d-p sx-item" style={st(2)}>
-            Outreach and content coordinated in each publisher's own language, with links from publications trusted in every country.
+            We help you reach customers in other countries — in their own language, on websites they trust.
           </p>
           <div className="d-pills sx-item" style={st(3)}>
             {BRAND.markets.map((m) => (
@@ -295,7 +295,7 @@ export default function Home() {
             <span className="d-chip-dot" /> FAQs
           </p>
           <h2 className="d-h2 sx-item" style={st(1)}>
-            Questions, <span className="d-dim">answered plainly</span>
+            Your questions, <span className="d-dim">answered</span>
           </h2>
           <Faq />
         </div>

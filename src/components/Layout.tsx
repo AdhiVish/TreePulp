@@ -116,7 +116,7 @@ export function CookieConsent({ open, setOpen }: { open: boolean; setOpen: (v: b
         >
           <p className="font-h text-[17px] font-bold">Your privacy, your choice</p>
           <p className="mt-2 text-[13.5px] leading-relaxed text-mutd">
-            We use essential cookies to run this site and, with your permission, analytics cookies to understand how it is used.{" "}
+            We use cookies to make this site work. With your OK, we also use them to see how people use it.{" "}
             <Link to="/privacy-policy#cookies" className="text-lilac underline underline-offset-2">Cookie policy</Link>
           </p>
           {prefs && (
