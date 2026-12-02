@@ -8,8 +8,8 @@ const page = (k: keyof Awaited<ReturnType<typeof inner>>) => lazy(() => inner().
 const About = page("About"), ServicesIndex = page("ServicesIndex"), ServicePage = page("ServicePage"), Work = page("Work"),
   CaseStudyPage = page("CaseStudyPage"), Insights = page("Insights"), PostPage = page("PostPage"), ContactPage = page("ContactPage"),
   Privacy = page("Privacy"), NotFound = page("NotFound");
-import { CookieConsent, Footer, Loader } from "@/components/Layout";
-import { Header, RankHud } from "@/components/Header";
+import { CookieConsent, Footer } from "@/components/Layout";
+import { CineHeader, Cursor } from "@/components/cine/Chrome";
 import { motion } from "motion/react";
 
 /** New route = start at the top (or at #hash). */
@@ -29,21 +29,26 @@ function ScrollReset() {
 function Shell() {
   const [cookies, setCookies] = useState(false);
   const { pathname } = useLocation();
+  const home = pathname === "/";
+  // Inner pages: Lenis smooth scroll. The home stage smooths scroll itself (in its render loop).
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (home || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const lenis = new Lenis({ lerp: 0.11, autoRaf: true });
     window.__lenis = lenis;
     return () => { lenis.destroy(); delete window.__lenis; };
-  }, []);
+  }, [home]);
   return (
     <>
-      <Loader />
       <ScrollReset />
-      <Header />
-      <RankHud />
+      <Cursor />
+      <CineHeader />
       <main>
         <Suspense fallback={<div className="min-h-screen bg-navy" />}>
-        {/* each page rises in after navigation (no exit animation, so scroll never jumps) */}
+        {/* each page rises in after navigation (no exit animation, so scroll never jumps).
+            Home is not wrapped: a transformed parent would break its fixed stage. */}
+        {home ? (
+          <Home />
+        ) : (
         <motion.div key={pathname} initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -59,9 +64,10 @@ function Shell() {
           <Route path="*" element={<NotFound />} />
         </Routes>
         </motion.div>
+        )}
         </Suspense>
       </main>
-      <Footer onCookies={() => setCookies(true)} />
+      {!home && <Footer onCookies={() => setCookies(true)} />}
       <CookieConsent open={cookies} setOpen={setCookies} />
     </>
   );
