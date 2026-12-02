@@ -8,9 +8,6 @@ import { BRAND, SERVICES } from "@/data/site";
  * sections (any element with [data-dark] under the header).
  */
 
-const QUICK = [
-  { to: "/services", label: "Services" },
-];
 const MENU = [
   { to: "/", label: "Home" },
   { to: "/about", label: "About Us" },
@@ -87,13 +84,6 @@ export function PillHeader() {
           <span className="ph-knob" />
           <span className="ph-menu-label">{open ? "Close" : "Menu"}</span>
         </button>
-        <nav className="ph-quick" aria-label="Quick links">
-          {QUICK.map((q) => (
-            <Link key={q.to} to={q.to}>
-              {q.label}
-            </Link>
-          ))}
-        </nav>
         <Link to="/contact" className="ph-cta">
           <span className="ph-cta-dot" aria-hidden>
             <svg viewBox="0 0 16 16">
