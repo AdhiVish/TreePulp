@@ -132,7 +132,12 @@ const vertex = /* glsl */ `
   uniform float uScale;
   uniform float uDensity;
   uniform float uBright;
-  uniform vec2 uMouse;
+  uniform vec2 uMouse;      // gentle parallax (-1..1)
+  uniform vec2 uPointer;    // cursor in normalised device coords
+  uniform float uHover;     // 0 → 1 while the cursor is over the page
+  uniform float uAspect;
+  uniform vec2 uWave;       // click position (NDC)
+  uniform float uWaveT;     // seconds since the click (large = none)
   varying vec3 vColor;
   varying float vAlpha;
 
@@ -176,7 +181,23 @@ const vertex = /* glsl */ `
     p.xy += uMouse * 0.16 * (0.5 + aRand);
 
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
+
+    // --- the cursor: particles part around it in a soft swirl and glow ---
+    vec4 clip = projectionMatrix * mv;
+    vec2 ndc = clip.xy / clip.w;
+    vec2 d = (ndc - uPointer) * vec2(uAspect, 1.0);
+    float dist = length(d);
+    float field = exp(-dist * dist / 0.045) * uHover;
+    vec2 dir = d / max(dist, 1e-4);
+    vec2 push = (dir * (0.55 + aRand * 0.6) + vec2(-dir.y, dir.x) * 0.45) * field;
+    // --- click shockwave: a ring expanding from where you clicked ---
+    vec2 dw = (ndc - uWave) * vec2(uAspect, 1.0);
+    float rw = length(dw);
+    float ring = exp(-pow((rw - uWaveT * 1.6) * 9.0, 2.0)) * exp(-uWaveT * 1.8);
+    push += (dw / max(rw, 1e-4)) * ring * 0.9;
+    mv.xy += push * (-mv.z) * 0.12;
     gl_Position = projectionMatrix * mv;
+    float glowNear = field + ring;
 
     float h = clamp(p.y * 0.22 + 0.5, 0.0, 1.0);
     vec3 col = mix(vec3(0.30, 0.25, 0.95), vec3(0.86, 0.66, 1.0), smoothstep(0.2, 0.85, h + (aRand - 0.5) * 0.25));
@@ -185,11 +206,12 @@ const vertex = /* glsl */ `
     float wb = (abs(uB - 6.0) < 0.5 || abs(uB - 8.0) < 0.5) ? t : 0.0;
     float core = (wa + wb) * exp(-dot(p, p) * 2.2);
     col = mix(col, vec3(1.0, 0.92, 0.98), core * 0.8);
-    vColor = col * (1.0 + flight * 0.35);
+    vColor = col * (1.0 + flight * 0.35) + vec3(0.35, 0.3, 0.55) * glowNear;
 
-    gl_PointSize = (0.018 + aRand * 0.026 + core * 0.03) * uScale / -mv.z;
+    gl_PointSize = (0.018 + aRand * 0.026 + core * 0.03) * (1.0 + glowNear * 0.9) * uScale / -mv.z;
     float tw = 0.7 + 0.3 * sin(uTime * (1.0 + aRand * 2.0) + aRand * 40.0);
-    vAlpha = tw * uDensity * (0.55 + core * 0.6) * uBright;
+    // near the cursor even the dimmed swarm wakes up
+    vAlpha = tw * uDensity * (0.55 + core * 0.6) * mix(uBright, 1.0, min(1.0, glowNear) * 0.7);
   }
 `;
 const fragment = /* glsl */ `
@@ -234,6 +256,11 @@ export function startSwarm(canvas: HTMLCanvasElement): Swarm {
     uDensity: { value: Math.min(1, Math.pow(60000 / count, 0.5)) },
     uBright: { value: 0 },
     uMouse: { value: new THREE.Vector2() },
+    uPointer: { value: new THREE.Vector2(9, 9) },
+    uHover: { value: 0 },
+    uAspect: { value: 1 },
+    uWave: { value: new THREE.Vector2(9, 9) },
+    uWaveT: { value: 99 },
   };
   const mat = new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment, uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
   scene.add(new THREE.Points(geo, mat));
@@ -246,6 +273,7 @@ export function startSwarm(canvas: HTMLCanvasElement): Swarm {
     camera.aspect = size.w / size.h;
     camera.position.z = size.w < size.h ? 8.2 * Math.min(1.9, (size.h / size.w) * 0.9) : 8.2;
     camera.updateProjectionMatrix();
+    uniforms.uAspect.value = size.w / size.h;
     uniforms.uScale.value = (size.h * dpr) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
   };
   resize();
@@ -256,12 +284,34 @@ export function startSwarm(canvas: HTMLCanvasElement): Swarm {
   let side = 0;
   let bright = 0;
   let tmx = 0, tmy = 0;
+  // pointer in NDC (smoothed so the swarm "follows" with a little lag), and whether it's active
+  let px = 9, py = 9, tpx = 9, tpy = 9, hover = 0, active = false;
+  let touchTimer = 0;
+  const toNdc = (e: PointerEvent) => [(e.clientX / window.innerWidth) * 2 - 1, -((e.clientY / window.innerHeight) * 2 - 1)];
   const onMove = (e: PointerEvent) => {
-    if (e.pointerType !== "mouse") return;
-    tmx = (e.clientX / window.innerWidth - 0.5) * 2;
-    tmy = -(e.clientY / window.innerHeight - 0.5) * 2;
+    const [x, y] = toNdc(e);
+    if (px > 5) { px = x; py = y; }
+    tpx = x; tpy = y;
+    active = true;
+    if (e.pointerType === "mouse") {
+      tmx = (e.clientX / window.innerWidth - 0.5) * 2;
+      tmy = -(e.clientY / window.innerHeight - 0.5) * 2;
+    } else {
+      // a finger: stay active briefly after it stops moving
+      clearTimeout(touchTimer);
+      touchTimer = window.setTimeout(() => (active = false), 600);
+    }
+  };
+  const onLeave = () => (active = false);
+  const onDown = (e: PointerEvent) => {
+    const [x, y] = toNdc(e);
+    uniforms.uWave.value.set(x, y);
+    uniforms.uWaveT.value = 0;
   };
   window.addEventListener("pointermove", onMove, { passive: true });
+  window.addEventListener("pointerdown", onDown, { passive: true });
+  document.documentElement.addEventListener("pointerleave", onLeave);
+  window.addEventListener("blur", onLeave);
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const clock = new THREE.Clock();
@@ -278,6 +328,12 @@ export function startSwarm(canvas: HTMLCanvasElement): Swarm {
     bright += (target.bright - bright) * (1 - Math.exp(-dt * 1.2));
     uniforms.uBright.value = bright;
     uniforms.uTime.value += reduced ? 0 : dt;
+    px += (tpx - px) * (1 - Math.exp(-dt * 7));
+    py += (tpy - py) * (1 - Math.exp(-dt * 7));
+    hover += ((active ? 1 : 0) - hover) * (1 - Math.exp(-dt * 3));
+    uniforms.uPointer.value.set(px, py);
+    uniforms.uHover.value = hover;
+    uniforms.uWaveT.value += dt;
     const m = uniforms.uMouse.value;
     m.x += (tmx - m.x) * (1 - Math.exp(-dt * 2.5));
     m.y += (tmy - m.y) * (1 - Math.exp(-dt * 2.5));
@@ -293,6 +349,10 @@ export function startSwarm(canvas: HTMLCanvasElement): Swarm {
       cancelAnimationFrame(raf);
       ro.disconnect();
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", onDown);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("blur", onLeave);
+      clearTimeout(touchTimer);
       geo.dispose();
       mat.dispose();
       renderer.dispose();
