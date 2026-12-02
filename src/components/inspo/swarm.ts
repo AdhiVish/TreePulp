@@ -13,7 +13,7 @@ import * as THREE from "three";
 
 /** 0-8 are stored per particle; 9-24 are drawn procedurally in the shader. */
 export const SHAPE_COUNT = 9;
-export const SHAPE_TOTAL = 25;
+export const SHAPE_TOTAL = 28;
 
 function seeded(seed: number) {
   let s = seed % 2147483647;
@@ -172,7 +172,7 @@ const vertex = /* glsl */ `
       return c + sph(s.y, s.z) * (0.2 * sqrt(fract(s.x * 37.0)));
     }
     if (k < 11.5) {                      // 11 globe of latitude/longitude lines: International SEO
-      float R = 1.95;
+      float R = 1.55;
       if (s.z < 0.5) {
         float lat = (floor(s.y * 9.0) - 4.0) / 9.0 * PI;
         float lon = s.x * TAU;
@@ -267,8 +267,86 @@ const vertex = /* glsl */ `
       float a = s.y * TAU + i * 0.3;
       return vec3(cos(a) * r, y, sin(a) * r) + jit(15.0) * 0.06;
     }
-    // 24 a rippling sheet of paper: Article
-    return vec3((s.x * 2.0 - 1.0) * 2.2, (s.y * 2.0 - 1.0) * 2.8, 0.0) + jit(16.0) * 0.02;
+    if (k < 24.5) {                      // 24 a rippling sheet of paper: Article
+      return vec3((s.x * 2.0 - 1.0) * 2.2, (s.y * 2.0 - 1.0) * 2.8, 0.0) + jit(16.0) * 0.02;
+    }
+    if (k < 25.5) {                      // 25 a camera, its lens slowly zooming: home hero
+      float part = s.z;
+      if (part < 0.46) {                 // body: surface of a rounded box
+        vec3 b = vec3(s.x * 2.0 - 1.0, s.y * 2.0 - 1.0, fract(s.z * 17.0) * 2.0 - 1.0);
+        float ax = floor(fract(s.x * 13.7) * 3.0);
+        float sg = fract(s.y * 9.1) < 0.5 ? -1.0 : 1.0;
+        if (ax < 0.5) b.x = sg; else if (ax < 1.5) b.y = sg; else b.z = sg;
+        return b * vec3(1.6, 0.95, 0.55) + jit(17.0) * 0.03;
+      }
+      float zoom = 1.0 + 0.28 * sin(uTime * 0.7);
+      if (part < 0.78) {                 // lens barrel, with grip rings
+        float a = s.x * TAU;
+        float z = 0.55 + s.y * 0.95 * zoom;
+        float r = 0.66 + (fract(s.y * 6.0) < 0.12 ? 0.05 : 0.0);
+        return vec3(cos(a) * r, sin(a) * r - 0.05, z) + jit(18.0) * 0.02;
+      }
+      if (part < 0.9) {                  // front glass: concentric rings
+        float a = s.x * TAU;
+        float r = floor(s.y * 5.0) / 5.0 * 0.62 + 0.04;
+        return vec3(cos(a) * r, sin(a) * r - 0.05, 0.55 + 0.95 * zoom) + jit(19.0) * 0.02;
+      }
+      if (part < 0.97) {                 // viewfinder hump on top
+        vec3 b = vec3(s.x * 2.0 - 1.0, s.y, fract(s.z * 31.0) * 2.0 - 1.0);
+        return vec3(b.x * 0.55, 0.95 + b.y * 0.42, b.z * 0.4 - 0.05) + jit(20.0) * 0.02;
+      }
+      float a = s.x * TAU;               // shutter button
+      return vec3(1.05 + cos(a) * 0.2, 1.0, sin(a) * 0.2) + jit(21.0) * 0.02;
+    }
+    if (k < 26.5) {                      // 26 a laptop, its lid gently opening and closing: how we work
+      float lid = radians(102.0 + 16.0 * sin(uTime * 0.55));
+      if (s.z < 0.4) {                   // base, with a grid of keys and a trackpad
+        float x = s.x * 2.0 - 1.0, z = s.y * 2.0 - 1.0;
+        if (fract(s.z * 11.0) < 0.55) { // snap to key rows / columns
+          if (z < 0.35) {
+            if (fract(s.z * 23.0) < 0.5) z = (floor(z * 6.0) + 0.5) / 6.0;
+            else x = (floor(x * 12.0) + 0.5) / 12.0;
+          } else { x *= 0.32; z = 0.35 + (z - 0.35); }
+        }
+        return vec3(x * 1.75, -0.9, z * 1.15) + jit(22.0) * vec3(0.02, 0.01, 0.02);
+      }
+      // the screen: a frame plus lines of content, hinged at the back edge
+      float u = s.x * 2.0 - 1.0, v = s.y;
+      if (s.z < 0.62) { if (fract(s.z * 7.0) < 0.5) u = sign(u) * 1.0; else v = fract(s.z * 13.0) < 0.5 ? 0.0 : 1.0; }
+      else if (s.z < 0.9) { v = 0.12 + floor(v * 7.0) / 7.0 * 0.8; u = -0.85 + (u + 1.0) * 0.5 * (0.6 + fract(v * 9.0) * 1.0); }
+      vec3 q = vec3(u * 1.7, v * 2.2 * sin(lid), -1.15 + v * 2.2 * cos(lid));
+      q.y -= 0.9;
+      return q + jit(23.0) * 0.025;
+    }
+    // 27 two speech bubbles, one with "typing" dots: client reviews
+    {
+      bool big = s.z < 0.6;
+      vec2 c = big ? vec2(-0.5, 0.55) : vec2(1.15, -1.0);
+      vec2 r = big ? vec2(1.75, 1.0) : vec2(1.25, 0.72);
+      c.y += sin(uTime * 0.9 + (big ? 0.0 : 2.0)) * 0.12;
+      float t = s.x * TAU;
+      float cx = cos(t), sy = sin(t);
+      vec2 rim = vec2(sign(cx) * pow(abs(cx), 0.5), sign(sy) * pow(abs(sy), 0.5)) * r;   // rounded rectangle
+      float w = fract(s.z * 9.0);
+      vec2 q;
+      if (w < 0.62) q = rim;                                   // outline
+      else if (w < 0.78) {                                     // tail
+        float f = s.y;
+        vec2 a = big ? vec2(-0.6, -r.y + 0.05) : vec2(0.5, -r.y + 0.05);
+        vec2 tip = big ? vec2(-1.2, -r.y - 0.6) : vec2(1.1, -r.y - 0.5);
+        vec2 b2 = a + (big ? vec2(0.55, 0.0) : vec2(-0.5, 0.0));
+        q = fract(s.x * 5.0) < 0.5 ? mix(a, tip, f) : mix(b2, tip, f);
+      } else if (big) {                                        // three lines of text
+        float line = floor(s.y * 3.0);
+        q = vec2(-r.x * 0.7 + s.x * r.x * (line > 1.5 ? 0.9 : 1.4), 0.35 - line * 0.35);
+      } else {                                                 // typing dots that pulse in turn
+        float i = floor(s.y * 3.0);
+        float pulse = 0.12 + 0.05 * sin(uTime * 3.0 - i * 1.2);
+        q = vec2((i - 1.0) * 0.45, 0.0) + vec2(cos(t), sin(t)) * pulse * sqrt(fract(s.x * 7.0));
+      }
+      return vec3(c + q, 0.0) + jit(24.0) * vec3(0.03, 0.03, 0.12);
+    }
+
   }
 
   vec3 shape(float k) {
@@ -312,7 +390,10 @@ const vertex = /* glsl */ `
     else if (k < 21.5) { p.xz = rot(t * 0.1) * p.xz; p.yz = rot(0.28) * p.yz; }
     else if (k < 22.5) { p.xz = rot(t * 0.05) * p.xz; p += sin(p.yzx * 1.3 + t * 0.4) * 0.12; }
     else if (k < 23.5) { p.xz = rot(t * 0.22) * p.xz; p.yz = rot(0.18) * p.yz; }
-    else { p.z += sin(p.x * 1.4 + t * 0.9) * 0.35 + cos(p.y * 1.1 + t * 0.6) * 0.2; p.xz = rot(0.5 + sin(t * 0.2) * 0.15) * p.xz; p.xy = rot(-0.12) * p.xy; }
+    else if (k < 24.5) { p.z += sin(p.x * 1.4 + t * 0.9) * 0.35 + cos(p.y * 1.1 + t * 0.6) * 0.2; p.xz = rot(0.5 + sin(t * 0.2) * 0.15) * p.xz; p.xy = rot(-0.12) * p.xy; }
+    else if (k < 25.5) { p.xz = rot(-0.55 + sin(t * 0.35) * 0.45) * p.xz; p.yz = rot(-0.18 + sin(t * 0.5) * 0.06) * p.yz; p.y += sin(t * 0.8) * 0.08; p *= 1.22; }  // camera pans
+    else if (k < 26.5) { p.xz = rot(0.5 + sin(t * 0.3) * 0.4) * p.xz; p.yz = rot(0.38) * p.yz; }  // laptop turns
+    else { p.xz = rot(sin(t * 0.4) * 0.35) * p.xz; p.yz = rot(0.12) * p.yz; }  // bubbles sway
     return p;
   }
 

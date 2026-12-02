@@ -71,7 +71,7 @@ export default function Home() {
       <Seo title="TREE PULP & CO | Branding, Websites, SEO & Social Media for Growing Businesses" description={BRAND.tagline} path="/" />
 
       {/* 0 — hero (sphere) */}
-      <section className="d-sec d-hero sx" data-shape="0" data-side="center" data-bright="1">
+      <section className="d-sec d-hero sx" data-shape="25" data-side="center" data-bright="1">
         <p className="d-chip sx-item" style={st(0)}>
           <span className="d-chip-dot" /> Digital marketing for growing businesses
         </p>
@@ -133,7 +133,7 @@ export default function Home() {
       </section>
 
       {/* 3 — process (helix) with true counts either side */}
-      <section className="d-sec d-helix sx" data-shape="3" data-side="center" data-bright="1">
+      <section className="d-sec d-helix sx" data-shape="26" data-side="center" data-bright="1">
         <div className="d-helix-l">
           <p className="d-label sx-item" style={st(0)}>
             How we work
@@ -199,7 +199,7 @@ export default function Home() {
       </section>
 
       {/* 5 — client reviews (lattice) — PLACEHOLDERS until real reviews are approved */}
-      <section className="d-sec d-split d-split--rev sx" data-shape="5" data-side="left" data-bright="0.8">
+      <section className="d-sec d-split d-split--rev sx" data-shape="27" data-side="left" data-bright="0.8">
         <div className="d-col">
           <p className="d-chip sx-item" style={st(0)}>
             <span className="d-chip-dot" /> Client reviews
@@ -267,7 +267,7 @@ export default function Home() {
       </section>
 
       {/* 6 — markets (galaxy) */}
-      <section className="d-sec d-galaxy sx" data-shape="6" data-side="center" data-bright="1">
+      <section className="d-sec d-galaxy sx" data-shape="11" data-side="center" data-bright="1">
         <div className="d-galaxy-top">
           <p className="d-chip sx-item" style={st(0)}>
             <span className="d-chip-dot" /> Worldwide
