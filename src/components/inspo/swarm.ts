@@ -307,7 +307,7 @@ const vertex = /* glsl */ `
     else if (k < 17.5) { p.xz = rot(t * 0.3) * p.xz; p.xy = rot(0.2) * p.xy; }
     else if (k < 18.5) { p.xz = rot(t * 0.2) * p.xz; p.yz = rot(0.55) * p.yz; }
     else if (k < 19.5) { p.xz = rot(t * 0.35) * p.xz; p.yz = rot(0.3) * p.yz; }
-    else if (k < 20.5) { p.xz = rot(t * 0.2) * p.xz; p.yz = rot(0.6) * p.yz; }
+    else if (k < 20.5) { p.xz = rot(t * 0.2) * p.xz; p.yz = rot(0.6) * p.yz; p.y = -p.y; } // Moebius, shown upside down
     else if (k < 21.5) { p.xz = rot(t * 0.1) * p.xz; p.yz = rot(0.28) * p.yz; }
     else if (k < 22.5) { p.xz = rot(t * 0.05) * p.xz; p += sin(p.yzx * 1.3 + t * 0.4) * 0.12; }
     else if (k < 23.5) { p.xz = rot(t * 0.22) * p.xz; p.yz = rot(0.18) * p.yz; }

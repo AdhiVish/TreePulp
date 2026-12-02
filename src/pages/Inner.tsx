@@ -335,7 +335,7 @@ export function Insights() {
   return (
     <>
       <Seo title="Blog | TREE PULP & CO" description="Simple tips on SEO, links, social media and growing your business online." path="/insights" />
-      <PageHero crumbs={[["/", "Home"], ["/insights", "Insights"]]} tag="Blog" title="Simple tips to grow online." grad={["grow", "online."]} lead="Easy-to-read advice on getting found on Google, social media and marketing your business." />
+      <PageHero crumbs={[["/", "Home"], ["/insights", "Blog"]]} tag="Blog" title="Simple tips to grow online." grad={["grow", "online."]} lead="Easy-to-read advice on getting found on Google, social media and marketing your business." />
       <section className="bg-mist py-24" data-rail="Articles" data-tone="light">
         <div className="wrap">
           <Reveal>
@@ -367,7 +367,7 @@ export function PostPage() {
   return (
     <>
       <Seo title={`${p.title} | TREE PULP & CO`} description={p.excerpt} path={`/insights/${p.slug}`} jsonLd={ld} />
-      <PageHero crumbs={[["/", "Home"], ["/insights", "Insights"], [`/insights/${p.slug}`, p.category]]} tag={`${p.category} · ${p.read}`} title={p.title} lead={p.excerpt} />
+      <PageHero crumbs={[["/", "Home"], ["/insights", "Blog"], [`/insights/${p.slug}`, p.category]]} tag={`${p.category} · ${p.read}`} title={p.title} lead={p.excerpt} />
       <article className="bg-white py-20" data-tone="light" data-rail="Article">
         <div className="wrap max-w-[780px]">
           <p className="mb-10 text-[14px] text-mut">Written {fmtDate(p.date)} by the TREE PULP &amp; CO team</p>

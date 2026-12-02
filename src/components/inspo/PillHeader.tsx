@@ -12,7 +12,7 @@ const MENU = [
   { to: "/", label: "Home" },
   { to: "/about", label: "About Us" },
   { to: "/services", label: "Services" },
-  { to: "/insights", label: "Insights" },
+  { to: "/insights", label: "Blog" },
   { to: "/contact", label: "Contact Us" },
 ];
 
