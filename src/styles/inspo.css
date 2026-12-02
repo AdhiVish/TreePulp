@@ -367,3 +367,11 @@ main section[data-rail="Intro"] h1 { max-width: 12ch; }
 /* reveal (fade/blur, staggered) without losing the hover tilt */
 .tile.sx-item { transition-delay: 0s, 0s, 0s, calc(0.1s + var(--i, 0) * 0.09s), calc(0.1s + var(--i, 0) * 0.09s); }
 .sx.in .tile.sx-item { transform: rotateX(var(--rx)) rotateY(var(--ry)); }
+
+/* What we do: a tall intro with the copy on the left and the particle camera on the right,
+   then the photo tiles scroll up over it */
+.d-wide--cam .d-wide-head { min-height: 74vh; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; max-width: 46%; margin-bottom: 30px; }
+.d-wide--cam .d-wide-head .d-p { max-width: 30rem; }
+@media (max-width: 900px) {
+  .d-wide--cam .d-wide-head { min-height: 62svh; max-width: none; justify-content: flex-end; }
+}

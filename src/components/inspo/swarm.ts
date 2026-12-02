@@ -391,7 +391,7 @@ const vertex = /* glsl */ `
     else if (k < 22.5) { p.xz = rot(t * 0.05) * p.xz; p += sin(p.yzx * 1.3 + t * 0.4) * 0.12; }
     else if (k < 23.5) { p.xz = rot(t * 0.22) * p.xz; p.yz = rot(0.18) * p.yz; }
     else if (k < 24.5) { p.z += sin(p.x * 1.4 + t * 0.9) * 0.35 + cos(p.y * 1.1 + t * 0.6) * 0.2; p.xz = rot(0.5 + sin(t * 0.2) * 0.15) * p.xz; p.xy = rot(-0.12) * p.xy; }
-    else if (k < 25.5) { p.xz = rot(-0.55 + sin(t * 0.35) * 0.45) * p.xz; p.yz = rot(-0.18 + sin(t * 0.5) * 0.06) * p.yz; p.y += sin(t * 0.8) * 0.08; p *= 1.22; }  // camera pans
+    else if (k < 25.5) { p.xz = rot(-0.55 + sin(t * 0.35) * 0.45) * p.xz; p.yz = rot(-0.18 + sin(t * 0.5) * 0.06) * p.yz; p.y += sin(t * 0.8) * 0.08; p *= 0.95; }  // camera pans
     else if (k < 26.5) { p.xz = rot(0.5 + sin(t * 0.3) * 0.4) * p.xz; p.yz = rot(0.38) * p.yz; }  // laptop turns
     else { p.xz = rot(sin(t * 0.4) * 0.35) * p.xz; p.yz = rot(0.12) * p.yz; }  // bubbles sway
     return p;

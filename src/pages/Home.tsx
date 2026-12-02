@@ -71,7 +71,7 @@ export default function Home() {
       <Seo title="TREE PULP & CO | Branding, Websites, SEO & Social Media for Growing Businesses" description={BRAND.tagline} path="/" />
 
       {/* 0 — hero (sphere) */}
-      <section className="d-sec d-hero sx" data-shape="25" data-side="center" data-bright="1">
+      <section className="d-sec d-hero sx" data-shape="0" data-side="center" data-bright="1">
         <p className="d-chip sx-item" style={st(0)}>
           <span className="d-chip-dot" /> Digital marketing for growing businesses
         </p>
@@ -115,7 +115,7 @@ export default function Home() {
       </section>
 
       {/* 2 — services: photo tiles (orbit ring behind, dimmed) */}
-      <section id="services" className="d-sec d-wide sx" data-shape="2" data-side="center" data-bright="0.32">
+      <section id="services" className="d-sec d-wide d-wide--cam sx" data-shape="25" data-side="right" data-bright="0.9">
         <div className="d-wide-head">
           <div>
             <p className="d-chip sx-item" style={st(0)}>
