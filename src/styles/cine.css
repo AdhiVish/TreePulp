@@ -12,7 +12,7 @@ html { -ms-overflow-style: none; scrollbar-width: none; }
 html.cine-home, html.cine-home body { background: #000; }
 html.cine-home body { color: #fff; }
 .cine { position: relative; }
-.cine-scroll { height: 900vh; }
+.cine-scroll { height: 500vh; }
 .cine ::selection { background: rgba(121, 88, 245, 0.5); }
 
 #webgl {
@@ -115,14 +115,18 @@ html.cine-home body { color: #fff; }
 #slide-1 .col-1 { margin-left: 60px; width: calc(25vw - 60px); max-width: calc(25vw - 60px); }
 #slide-1 .col-2 { position: absolute; left: calc(25vw + 40px); width: calc(25vw - 60px); max-width: calc(25vw - 60px); }
 
-#slide-2 { left: 0; width: 100%; }
-#slide-2 .slide-title { margin-left: calc(25vw + 40px); }
-#slide-2 .slide-desc { margin-left: calc(50vw + 20px); width: calc(25vw - 60px); max-width: calc(25vw - 60px); }
+/* chapters alternate sides; the tree slides to the other side (stage.ts treeShift) */
+#slide-2 { left: calc(50vw + 20px); width: calc(50vw - 80px); }
+#slide-2 .slide-desc { width: calc(25vw - 60px); max-width: calc(25vw - 60px); margin-left: calc(25vw - 20px); }
 
-#slide-3 { left: calc(50vw + 20px); width: calc(25vw - 60px); max-width: calc(25vw - 60px); }
+#slide-3 { left: 60px; width: calc(50vw - 80px); }
 #slide-3 .slide-title { white-space: nowrap; }
+#slide-3 .slide-desc { width: calc(25vw - 60px); max-width: calc(25vw - 60px); margin-left: calc(25vw - 20px); }
 
-#slide-4 { left: calc(25% + 40px); max-width: 600px; }
+#slide-4 { left: 50%; transform: translateX(-50%); width: min(820px, calc(100vw - 120px)); text-align: center; bottom: 9%; }
+#slide-4 .slide-title { white-space: nowrap; }
+#slide-4 .slide-desc { max-width: 560px; margin: 0 auto; }
+#slide-4 .slide-ctas { justify-content: center; }
 
 .slide-title {
   font-family: var(--font-h);
@@ -179,9 +183,9 @@ html.cine-home body { color: #fff; }
 /* chapter 2 "image": placement record card, wiped open like the reference image */
 #slide-2-img {
   position: fixed;
-  top: 90px;
-  left: 60px;
-  width: calc(25vw - 60px);
+  top: 100px;
+  right: 60px;
+  width: min(calc(21vw - 40px), 300px);
   aspect-ratio: 1 / 1;
   overflow: hidden;
   z-index: 2;
@@ -361,8 +365,12 @@ html.has-cursor .cursor-outer { display: block; }
 
   .cinematic-container { padding: 0 20px 28px; }
   .slide, #slide-1, #slide-2, #slide-3, #slide-4 {
-    left: 20px; right: 20px; width: auto; max-width: none; bottom: 7%;
+    left: 20px; right: 20px; width: auto; max-width: none; bottom: 7%; transform: none; text-align: left;
   }
+  #slide-4 .slide-title { white-space: normal; }
+  #slide-4 .slide-desc { margin: 0; }
+  #slide-4 .slide-ctas { justify-content: flex-start; }
+  #slide-3 .slide-desc { margin-left: 0; }
   .slide-title,
   #slide-1 .slide-title,
   #slide-2 .slide-title { font-size: clamp(46px, 13vw, 72px); margin-left: 0; margin-bottom: 14px; }
@@ -373,7 +381,7 @@ html.has-cursor .cursor-outer { display: block; }
   #slide-1 .col-2 { display: none; }
   #slide-3, #slide-3 .slide-desc { width: auto; max-width: 34rem; }
   .slide-desc { font-size: 15px; line-height: 1.6; }
-  #slide-2-img { top: 90px; left: 20px; width: min(58vw, 260px); }
+  #slide-2-img { top: 90px; left: auto; right: 20px; width: min(52vw, 230px); }
   /* a dark fade behind the chapter text so it reads over the tree */
   .cinematic-container::before {
     content: "";

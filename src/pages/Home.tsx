@@ -6,8 +6,8 @@ import { Chars, GridOverlay } from "@/components/cine/Chrome";
 import { startStage } from "@/components/cine/stage";
 
 /*
- * Cinematic home: a tree made of roots on a black stage, orbited 360° as you
- * scroll a 900vh page. Four chapters fade in at scroll milestones:
+ * Cinematic home: a tree made of points of light on a black stage, circled by
+ * the camera as you scroll a 500vh page. Four chapters fade in at scroll milestones:
  * Rooted Authority → Earned Links → Every Market → Grow Upward.
  * Canvas + overlay are fixed; the tall spacer only provides the scroll.
  */
@@ -85,7 +85,7 @@ export default function Home() {
 
         <div className="slide" id="slide-4">
           <h2 className="slide-title">
-            <Chars lines={["Grow", "Upward"]} />
+            <Chars lines={["Grow Upward"]} />
           </h2>
           <div className="slide-desc">
             <p>
