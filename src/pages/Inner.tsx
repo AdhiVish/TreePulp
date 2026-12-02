@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router";
+import { Link, Navigate, useParams } from "react-router";
 import { motion } from "motion/react";
 import { ArrowRight, ArrowUpRight, Ban, Check, Clock, Globe2, Lock, Mail, ShieldCheck } from "lucide-react";
 import { BRAND, CASES, HOME_FAQS, POSTS, SERVICES, fmtDate, svc } from "@/data/site";
@@ -86,7 +86,7 @@ export function ServicesIndex() {
     <>
       <Seo title="Services | SEO, Link Building & Digital PR | TREE PULP & CO" description="SEO and backlink acquisition, guest posting, international SEO, digital PR, influencer marketing, content marketing and SEO audits for international B2B brands." path="/services" />
       <PageHero crumbs={[["/", "Home"], ["/services", "Services"]]} tag="Services" title="Everything that builds search authority." grad={["search", "authority."]}
-        lead="Backlink acquisition is our core. Every other service exists to make your authority stronger, faster and more international.">
+        lead="From brand identity to backlinks — eight services that build how your business looks, ranks and grows online.">
         <BtnLink to="/contact">Request a Quote</BtnLink>
       </PageHero>
       <section className="py-24" data-rail="Services">
@@ -104,7 +104,16 @@ export function ServicesIndex() {
 export function ServicePage() {
   const { slug = "" } = useParams();
   const s = svc(slug);
-  if (!s) return <NotFound />;
+  // old service addresses (before the services were refined) land on the closest new page
+  const MOVED: Record<string, string> = {
+    "seo-backlink-acquisition": "backlink-acquisition",
+    "guest-posting-blogger-outreach": "backlink-acquisition",
+    "international-multilingual-seo": "seo-optimization",
+    "digital-pr-brand-mentions": "backlink-acquisition",
+    "content-marketing": "content-creation",
+    "seo-audits-strategy": "seo-optimization",
+  };
+  if (!s) return MOVED[slug] ? <Navigate to={`/services/${MOVED[slug]}`} replace /> : <NotFound />;
   const flagship = s.slug === SERVICES[0].slug;
   const others = SERVICES.filter((x) => x.slug !== s.slug).slice(0, 3);
   const ld = {

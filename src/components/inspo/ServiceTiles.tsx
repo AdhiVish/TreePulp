@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { SERVICES } from "@/data/site";
 
 /*
- * Photo tiles for the seven services (home "What we do" + the Services page).
+ * Photo tiles for the eight services (home "What we do" + the Services page).
  * Bento layout: the core service is a large tile, then four squares and two
  * wide tiles. Each tile shows its stock photo dimmed in mono; on hover the
  * tile tilts towards the cursor and a spotlight circle follows it, revealing
@@ -45,7 +45,7 @@ function Tile({ s, i }: { s: (typeof SERVICES)[number]; i: number }) {
       <span className="tile-shade" aria-hidden />
       <span className="tile-top">
         <span className="tile-n">{String(i + 1).padStart(2, "0")}</span>
-        {i === 0 && <span className="tile-badge">Core service</span>}
+        {i === 0 && <span className="tile-badge">Featured</span>}
       </span>
       <span className="tile-body">
         <span className="tile-name">{s.name}</span>

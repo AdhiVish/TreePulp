@@ -126,7 +126,7 @@ export default function Home() {
             </h2>
           </div>
           <p className="d-p sx-item" style={st(2)}>
-            Backlink acquisition is our core. Every other service exists to make your authority stronger, faster and more international.
+            From brand identity to backlinks — eight services that build how your business looks, ranks and grows online.
           </p>
         </div>
         <ServiceTiles />

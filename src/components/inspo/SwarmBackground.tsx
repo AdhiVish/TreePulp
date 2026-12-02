@@ -17,14 +17,15 @@ import { startSwarm, type Swarm } from "./swarm";
 // which returns between the page's sections, with a home shape in between.
 const DEFAULTS: [RegExp, number[]][] = [
   [/^\/about/, [10, 0, 10, 7]], // torus knot: interwoven relationships
-  [/^\/services\/seo-backlink-acquisition/, [9, 5, 9, 3]], // a chain of links
-  [/^\/services\/guest-posting/, [13, 4, 13, 1]], // infinity loop: two-way outreach
-  [/^\/services\/international/, [11, 6, 11, 0]], // a globe of meridians
-  [/^\/services\/digital-pr/, [14, 8, 14, 1]], // a tornado: the buzz
-  [/^\/services\/influencer/, [15, 7, 15, 2]], // a rose
-  [/^\/services\/content-marketing/, [16, 4, 16, 3]], // ripples spreading out
-  [/^\/services\/seo-audits/, [17, 5, 17, 8]], // a crystal: clarity
-  [/^\/services/, [12, 2, 12, 5]], // seven orbs: seven services
+  [/^\/services\/branding-design/, [15, 8, 15, 2]], // a flower: a brand in bloom
+  [/^\/services\/seo-optimization/, [17, 5, 17, 6]], // a crystal: clarity in search
+  [/^\/services\/backlink-acquisition/, [9, 5, 9, 3]], // a chain of links
+  [/^\/services\/content-creation/, [24, 4, 24, 7]], // a rippling sheet of paper
+  [/^\/services\/social-media/, [16, 4, 16, 1]], // ripples spreading out
+  [/^\/services\/web-design/, [18, 5, 18, 2]], // a cube within a cube: structure
+  [/^\/services\/google-meta-ads/, [14, 8, 14, 6]], // a tornado: reach
+  [/^\/services\/influencer/, [13, 7, 13, 0]], // infinity loop: creator and audience
+  [/^\/services/, [12, 2, 12, 5]], // eight orbs: eight services
   [/^\/insights\/.+/, [24, 4, 24, 7]], // a rippling sheet of paper
   [/^\/insights/, [20, 4, 20, 2]], // a Moebius strip
   [/^\/contact/, [19, 7, 19, 8]], // two spheres joined: connection

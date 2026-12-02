@@ -181,10 +181,10 @@ const vertex = /* glsl */ `
       float lat2 = (s.x - 0.5) * PI;
       return vec3(cos(lat2) * cos(lon2), sin(lat2), cos(lat2) * sin(lon2)) * R + jit(3.0) * 0.05;
     }
-    if (k < 12.5) {                      // 12 seven orbs around a core: Services
+    if (k < 12.5) {                      // 12 eight orbs around a core: Services (one per service)
       if (s.z < 0.22) return sph(s.x, s.y) * (0.55 * pow(fract(s.x * 13.0), 0.33));
-      float i = floor(s.x * 7.0);
-      float a = i / 7.0 * TAU;
+      float i = floor(s.x * 8.0);
+      float a = i / 8.0 * TAU;
       return vec3(cos(a) * 1.95, sin(i * 1.7) * 0.32, sin(a) * 1.95) + sph(fract(s.y * 3.1), s.z) * 0.32;
     }
     if (k < 13.5) {                      // 13 infinity loop: Guest posting & outreach
