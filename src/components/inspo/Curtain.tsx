@@ -9,12 +9,10 @@ import { Mark } from "./PillHeader";
  */
 
 const NAMES: [RegExp, string][] = [
-  [/^\/$/, "Home"],
+  [/^\/$/, "Tree Pulp & Co"],
   [/^\/about/, "About us"],
   [/^\/services\/.+/, "Service"],
   [/^\/services/, "Services"],
-  [/^\/work\/.+/, "Case study"],
-  [/^\/work/, "Our work"],
   [/^\/insights\/.+/, "Article"],
   [/^\/insights/, "Insights"],
   [/^\/contact/, "Contact"],
@@ -31,13 +29,21 @@ const DOTS = Array.from({ length: 46 }, (_, i) => {
 export function Curtain() {
   const { pathname } = useLocation();
   const first = useRef(true);
-  const [phase, setPhase] = useState<"idle" | "in" | "out">("idle");
-  const [label, setLabel] = useState(nameFor(pathname));
+  const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // first visit: the curtain doubles as the loader, showing the brand
+  const [phase, setPhase] = useState<"idle" | "in" | "out">(reduced ? "idle" : "in");
+  const [label, setLabel] = useState("Tree Pulp & Co");
 
   useEffect(() => {
     if (first.current) {
       first.current = false;
-      return;
+      if (reduced) return;
+      const t1 = window.setTimeout(() => setPhase("out"), 1300);
+      const t2 = window.setTimeout(() => setPhase("idle"), 2400);
+      return () => {
+        clearTimeout(t1);
+        clearTimeout(t2);
+      };
     }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     setLabel(nameFor(pathname));

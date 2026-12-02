@@ -3,7 +3,8 @@ import { motion } from "motion/react";
 import { ArrowRight, ArrowUpRight, Ban, Check, Clock, Globe2, Lock, Mail, ShieldCheck } from "lucide-react";
 import { BRAND, CASES, HOME_FAQS, POSTS, SERVICES, fmtDate, svc } from "@/data/site";
 import { BtnLink, IconTile, Reveal, SectionHead, Seo, SpotGroup } from "@/lib/ui";
-import { CaseCard, CaseCover, CaseSlot, ContactForm, CtaBand, Faq, PageHero, PostCard, PostCover, ProcessFlow, caseName } from "@/components/Blocks";
+import { ContactForm, CtaBand, Faq, PageHero, PostCard, PostCover, ProcessFlow } from "@/components/Blocks";
+import { ServiceTiles, servicePhoto } from "@/components/inspo/ServiceTiles";
 import { Mark } from "@/components/Logo";
 
 /* ================================================================ about */
@@ -88,32 +89,10 @@ export function ServicesIndex() {
         lead="Backlink acquisition is our core. Every other service exists to make your authority stronger, faster and more international.">
         <BtnLink to="/contact">Request a Quote</BtnLink>
       </PageHero>
-      <section className="bg-mist py-24" data-rail="Services" data-tone="light">
-        <SpotGroup className="wrap grid gap-4 md:grid-cols-2">
-          {SERVICES.map((s, i) => {
-            const core = s.tier === "core";
-            const hero = i === 0;
-            return (
-              <Reveal key={s.slug} delay={(i % 2) * 0.06} className={hero ? "md:col-span-2" : ""}>
-                <Link to={`/services/${s.slug}`} data-spot className={"group relative flex h-full flex-col overflow-hidden rounded-[26px] p-7 md:p-9 " + (hero ? "spot bg-navy text-white" : "card spot-fill")}>
-                  {hero && <div className="gridlines absolute inset-0" />}
-                  <div className="relative flex items-start justify-between">
-                    <IconTile k={s.icon} dark={hero} size={54} />
-                    <span className={"mono rounded-full px-3 py-1.5 text-[10.5px] tracking-[.12em] uppercase " + (hero ? "bg-violet" : core ? "bg-violet/10 text-violet" : "bg-mist text-mut")}>
-                      {hero ? "Primary expertise" : core ? "Core service" : "Growth service"}
-                    </span>
-                  </div>
-                  <h2 className={"font-h relative mt-8 tracking-[-0.035em] " + (hero ? "text-[clamp(30px,3.6vw,50px)]" : "text-[26px]")}>{s.name}</h2>
-                  <p className={"relative mt-3 max-w-2xl text-[15.5px] leading-relaxed " + (hero ? "text-mutd" : "text-mut")}>{s.short}</p>
-                  <div className="relative mt-6 flex flex-wrap gap-2">
-                    {s.includes.slice(0, hero ? 6 : 3).map((x) => <span key={x.title} className="chip">{x.title}</span>)}
-                  </div>
-                  <span className="link-arrow relative mt-auto pt-7">Learn More <ArrowRight size={16} /></span>
-                </Link>
-              </Reveal>
-            );
-          })}
-        </SpotGroup>
+      <section className="py-24" data-rail="Services">
+        <div className="wrap">
+          <ServiceTiles />
+        </div>
       </section>
       <CtaBand />
     </>
@@ -151,8 +130,18 @@ export function ServicePage() {
           </div>
         }>
         <BtnLink to="/contact">Discuss Your Project</BtnLink>
-        <BtnLink to="/work" ghost>See our work</BtnLink>
+        <BtnLink to="/services" ghost>All services</BtnLink>
       </PageHero>
+
+      {/* the service's photo, as a wide band that drifts with scroll */}
+      <section className="svc-photo-band" data-rail="Photo">
+        <div className="wrap">
+          <div className="svc-photo sx">
+            <img className="sx-item" src={servicePhoto(s.slug)} alt="" loading="lazy" decoding="async" />
+            <span className="svc-photo-cap sx-item" style={{ ["--i" as string]: 2 }}>{s.name}</span>
+          </div>
+        </div>
+      </section>
 
       {/* capabilities */}
       <section className="bg-mist py-24 md:py-32" data-rail="Capabilities" data-tone="light">
@@ -329,97 +318,6 @@ function SampleReport() {
 }
 
 /* ================================================================ work */
-
-export function Work() {
-  return (
-    <>
-      <Seo title="Our Work | Case Studies | TREE PULP & CO" description="Case studies in SEO backlink acquisition, editorial outreach and international link building for technology and privacy brands." path="/work" />
-      <PageHero crumbs={[["/", "Home"], ["/work", "Our Work"]]} tag="Our work" title="Case studies, with nothing inflated." grad={["nothing", "inflated."]}
-        lead="We document engagements in detail, share client identities only with approval, and publish only results that have been verified." />
-      <section className="bg-mist py-24" data-rail="Case studies" data-tone="light">
-        <div className="wrap flex flex-col gap-4">
-          {CASES.map((c) => <Reveal key={c.slug}><CaseCard c={c} /></Reveal>)}
-          <div className="grid gap-4 md:grid-cols-[1fr_1.4fr]">
-            <Reveal><CaseSlot /></Reveal>
-            <Reveal delay={0.06}>
-              <div className="flex h-full flex-col justify-center rounded-[24px] border border-line bg-white p-7">
-                <p className="mono text-[11px] tracking-[.14em] text-violet uppercase">More case studies in preparation</p>
-                <p className="font-h mt-3 text-[22px] leading-snug font-bold tracking-[-0.03em]">Further engagements across SaaS, cybersecurity and fintech will be published as clients approve them.</p>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-      <CtaBand title="Want to be our next case study?" />
-    </>
-  );
-}
-
-export function CaseStudyPage() {
-  const { slug = "" } = useParams();
-  const c = CASES.find((x) => x.slug === slug);
-  if (!c) return <NotFound />;
-  const name = caseName(c);
-  return (
-    <>
-      <Seo title={`${name} — Case Study | TREE PULP & CO`} description={c.overview} path={`/work/${c.slug}`} />
-      <PageHero crumbs={[["/", "Home"], ["/work", "Our Work"], [`/work/${c.slug}`, name]]} tag={`Case study · ${c.industry}`} title={c.approved ? `${c.client}: editorial link acquisition` : "Editorial link acquisition for a Swiss privacy leader"}
-        grad={["link", "acquisition", "privacy", "leader"]} lead={c.overview} />
-
-      <section className="bg-white py-16" data-rail="Overview" data-tone="light">
-        <div className="wrap grid gap-4 md:grid-cols-4">
-          {[["Client", c.approved ? c.client : "Confidential"], ["Industry", c.industry], ["Market", c.market], ["Engagement", c.year]].map(([k, v]) => (
-            <div key={k} className="rounded-2xl border border-line bg-mist p-5"><p className="text-[13px] text-mut">{k}</p><p className="font-h mt-1 text-[18px] font-bold tracking-[-0.02em]">{v}</p></div>
-          ))}
-        </div>
-      </section>
-
-      <section className="bg-white pb-24" data-tone="light">
-        <div className="wrap grid gap-14 lg:grid-cols-[1fr_2fr]">
-          <aside className="lg:sticky lg:top-28 lg:h-fit">
-            <div className="h-[340px]"><CaseCover c={c} /></div>
-            <p className="mono mt-6 text-[11px] tracking-[.14em] text-mut uppercase">Services provided</p>
-            <div className="mt-3 flex flex-wrap gap-2">{c.services.map((s) => <span key={s} className="chip">{s}</span>)}</div>
-          </aside>
-          <div className="flex flex-col gap-16">
-            <Block n="01" t="Project requirements">
-              <ul className="grid gap-3">{c.requirements.map((r) => <li key={r} className="flex gap-3 text-[16px] text-slate"><Check size={18} className="mt-1 shrink-0 text-violet" />{r}</li>)}</ul>
-            </Block>
-            <Block n="02" t="Strategy & execution">
-              <div className="grid gap-4 md:grid-cols-2">{c.strategy.map((s, i) => (
-                <div key={s.title} className="rounded-[20px] border border-line bg-mist p-6"><span className="mono text-[12px] text-violet">Phase {i + 1}</span><p className="font-h mt-2 text-[19px] font-bold tracking-[-0.025em]">{s.title}</p><p className="mt-2 text-[14.5px] leading-relaxed text-mut">{s.text}</p></div>
-              ))}</div>
-            </Block>
-            <Block n="03" t="Deliverables">
-              <div className="flex flex-wrap gap-2">{c.deliverables.map((d) => <span key={d} className="chip !h-10 !px-4 !text-[14px]"><Check size={14} className="text-violet" />{d}</span>)}</div>
-            </Block>
-            <Block n="04" t="Verified campaign results">
-              <div className="grid gap-4 sm:grid-cols-3">{c.results.map((r) => (
-                <div key={r.label} className="rounded-[20px] bg-navy p-6 text-white">
-                  {r.value ? <p className="font-h grad-text text-[40px] font-extrabold tracking-[-0.04em]">{r.value}</p>
-                    : <p className="mono flex items-center gap-2 text-[12px] tracking-[.08em] text-lilac uppercase"><Clock size={14} /> Awaiting verification</p>}
-                  <p className="mt-3 text-[14.5px] text-mutd">{r.label}</p>
-                </div>
-              ))}</div>
-              <p className="mt-4 flex items-start gap-2 text-[14px] text-mut"><ShieldCheck size={17} className="mt-0.5 shrink-0 text-violet" />We publish figures only after they are verified and approved by the client.</p>
-            </Block>
-            <Block n="05" t="Conclusion"><p className="text-[18px] leading-relaxed text-slate">{c.conclusion}</p></Block>
-          </div>
-        </div>
-      </section>
-      <CtaBand title="Planning a similar campaign?" />
-    </>
-  );
-}
-
-function Block({ n, t, children }: { n: string; t: string; children: React.ReactNode }) {
-  return (
-    <Reveal>
-      <div className="flex items-baseline gap-4 border-b border-line pb-4"><span className="mono text-[13px] text-violet">{n}</span><h2 className="font-h text-[clamp(26px,2.6vw,36px)] tracking-[-0.035em]">{t}</h2></div>
-      <div className="mt-7">{children}</div>
-    </Reveal>
-  );
-}
 
 /* ================================================================ insights */
 

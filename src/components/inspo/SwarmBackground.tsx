@@ -25,8 +25,6 @@ const DEFAULTS: [RegExp, number[]][] = [
   [/^\/services\/content-marketing/, [16, 4, 16, 3]], // ripples spreading out
   [/^\/services\/seo-audits/, [17, 5, 17, 8]], // a crystal: clarity
   [/^\/services/, [12, 2, 12, 5]], // seven orbs: seven services
-  [/^\/work\/.+/, [23, 3, 23, 4]], // a tower of rings
-  [/^\/work/, [18, 5, 18, 6]], // a cube within a cube
   [/^\/insights\/.+/, [24, 4, 24, 7]], // a rippling sheet of paper
   [/^\/insights/, [20, 4, 20, 2]], // a Moebius strip
   [/^\/contact/, [19, 7, 19, 8]], // two spheres joined: connection

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router";
-import { BRAND, CASES, HOME_FAQS, INDUSTRIES, POSTS, PROCESS, SERVICES, WHY, fmtDate } from "@/data/site";
+import { BRAND, HOME_FAQS, INDUSTRIES, POSTS, PROCESS, SAMPLE_REVIEWS, SERVICES, WHY, fmtDate } from "@/data/site";
+import { ServiceTiles } from "@/components/inspo/ServiceTiles";
 import { Seo } from "@/lib/ui";
 
 /*
@@ -9,11 +10,10 @@ import { Seo } from "@/lib/ui";
  * the copy (data-side). Copy blurs up slowly as each section enters (.sx).
  *   0 sphere · hero          1 funnel · how we earn links (swapping word)
  *   2 ring · services        3 helix · process
- *   4 terrain · standards    5 lattice · work & insights
+ *   4 terrain · standards    5 lattice · reviews (samples)   20 Moebius · insights
  *   6 galaxy · markets       7 atom · FAQ        (footer: bloom)
  */
 
-const flagship = CASES[0];
 const WORDS = ["Editorial", "International", "Verified"];
 const st = (i: number) => ({ "--i": i }) as CSSProperties;
 
@@ -114,36 +114,22 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 2 — services (orbit ring) */}
-      <section id="services" className="d-sec d-split sx" data-shape="2" data-side="right" data-bright="0.85">
-        <div className="d-col">
-          <p className="d-chip sx-item" style={st(0)}>
-            <span className="d-chip-dot" /> What we do
-          </p>
-          <h2 className="d-h2 sx-item" style={st(1)}>
-            Everything orbits <span className="d-dim">your authority</span>
-          </h2>
+      {/* 2 — services: photo tiles (orbit ring behind, dimmed) */}
+      <section id="services" className="d-sec d-wide sx" data-shape="2" data-side="center" data-bright="0.32">
+        <div className="d-wide-head">
+          <div>
+            <p className="d-chip sx-item" style={st(0)}>
+              <span className="d-chip-dot" /> What we do
+            </p>
+            <h2 className="d-h2 sx-item" style={st(1)}>
+              Everything orbits <span className="d-dim">your authority</span>
+            </h2>
+          </div>
           <p className="d-p sx-item" style={st(2)}>
             Backlink acquisition is our core. Every other service exists to make your authority stronger, faster and more international.
           </p>
-          <ul className="d-list">
-            {SERVICES.map((s, i) => (
-              <li key={s.slug} className="sx-item" style={st(i + 3)}>
-                <Link to={`/services/${s.slug}`} className="d-row">
-                  <span className="d-row-n">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="d-row-name">
-                    {s.name}
-                    {i === 0 && <em>Core</em>}
-                  </span>
-                  <span className="d-row-go" aria-hidden>
-                    →
-                  </span>
-                  <span className="d-row-text">{s.short}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
         </div>
+        <ServiceTiles />
       </section>
 
       {/* 3 — process (helix) with true counts either side */}
@@ -212,26 +198,60 @@ export default function Home() {
         </ul>
       </section>
 
-      {/* 5 — work & insights (lattice) */}
+      {/* 5 — client reviews (lattice) — PLACEHOLDERS until real reviews are approved */}
       <section className="d-sec d-split d-split--rev sx" data-shape="5" data-side="left" data-bright="0.8">
         <div className="d-col">
           <p className="d-chip sx-item" style={st(0)}>
-            <span className="d-chip-dot" /> Portfolio &amp; insights
+            <span className="d-chip-dot" /> Client reviews
           </p>
           <h2 className="d-h2 sx-item" style={st(1)}>
-            A network of <span className="d-dim">real publications</span>
+            What clients <span className="d-dim">say about us</span>
           </h2>
-          <Link to={`/work/${flagship.slug}`} className="d-card d-card--case sx-item" style={st(2)}>
-            <span className="d-label">
-              Case study · {flagship.industry} · {flagship.market}
-            </span>
-            <strong>{flagship.approved ? flagship.client : flagship.alias}</strong>
-            <p>{flagship.overview}</p>
-            <span className="d-card-foot">Client identity shown only with written approval · Read the case study →</span>
-          </Link>
+          <p className="d-sample sx-item" style={st(2)}>Sample reviews · placeholders until real client reviews are approved</p>
+          <div className="d-reviews">
+            {SAMPLE_REVIEWS.map((r, i) => (
+              <figure key={r.role} className="d-review sx-item" style={st(i + 3)}>
+                <span className="d-review-mark" aria-hidden>
+                  &ldquo;
+                </span>
+                <blockquote>{r.quote}</blockquote>
+                <figcaption>
+                  <span className="d-review-avatar" aria-hidden>
+                    {r.role
+                      .split(" ")
+                      .map((w) => w[0])
+                      .join("")
+                      .slice(0, 2)}
+                  </span>
+                  <span>
+                    <strong>{r.role}</strong>
+                    <em>{r.org}</em>
+                  </span>
+                  <span className="d-review-tag">Sample</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <p className="d-industries sx-item" style={st(8)}>
+            {INDUSTRIES.map((x) => (
+              <span key={x.name}>{x.name}</span>
+            ))}
+          </p>
+        </div>
+      </section>
+
+      {/* 5b — insights (Moebius strip) */}
+      <section className="d-sec d-split sx" data-shape="20" data-side="right" data-bright="0.7">
+        <div className="d-col">
+          <p className="d-chip sx-item" style={st(0)}>
+            <span className="d-chip-dot" /> Insights
+          </p>
+          <h2 className="d-h2 sx-item" style={st(1)}>
+            Notes from <span className="d-dim">the outreach desk</span>
+          </h2>
           <div className="d-posts">
             {POSTS.map((p, i) => (
-              <Link key={p.slug} to={`/insights/${p.slug}`} className="d-card sx-item" style={st(i + 3)}>
+              <Link key={p.slug} to={`/insights/${p.slug}`} className="d-card sx-item" style={st(i + 2)}>
                 <span className="d-label">{p.category}</span>
                 <strong>{p.title}</strong>
                 <span className="d-card-meta">
@@ -240,11 +260,9 @@ export default function Home() {
               </Link>
             ))}
           </div>
-          <p className="d-industries sx-item" style={st(8)}>
-            {INDUSTRIES.map((x) => (
-              <span key={x.name}>{x.name}</span>
-            ))}
-          </p>
+          <Link to="/insights" className="d-link d-more sx-item" style={st(7)}>
+            All insights
+          </Link>
         </div>
       </section>
 

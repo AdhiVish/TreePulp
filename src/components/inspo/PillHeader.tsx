@@ -10,13 +10,11 @@ import { BRAND, SERVICES } from "@/data/site";
 
 const QUICK = [
   { to: "/services", label: "Services" },
-  { to: "/work", label: "Our Work" },
 ];
 const MENU = [
   { to: "/", label: "Home" },
   { to: "/about", label: "About Us" },
   { to: "/services", label: "Services" },
-  { to: "/work", label: "Our Work" },
   { to: "/insights", label: "Insights" },
   { to: "/contact", label: "Contact Us" },
 ];

@@ -23,7 +23,6 @@ export const NAV = [
   { to: "/", label: "Home" },
   { to: "/about", label: "About Us" },
   { to: "/services", label: "Services" },
-  { to: "/work", label: "Our Work" },
   { to: "/insights", label: "Insights" },
   { to: "/contact", label: "Contact Us" },
 ] as const;
@@ -275,6 +274,16 @@ export const INDUSTRIES = [
   { name: "B2B Technology", text: "Search presence that supports long sales cycles and multi-stakeholder buying." },
   { name: "E-commerce", text: "Category and product-page authority across international storefronts." },
 ] as const;
+
+/* PLACEHOLDER reviews: the agency is new and has no clients yet. These are
+   clearly marked as samples on the site and MUST be replaced with real,
+   approved client reviews (or removed) before launch. */
+export const SAMPLE_REVIEWS = [
+  { quote: "They found publications we'd never have reached on our own, and every placement came with the full details. No surprises, no fluff.", role: "Head of Growth", org: "SaaS company · Germany" },
+  { quote: "Clear communication from the first call. The outreach felt like our brand, not a template, and the editors clearly agreed.", role: "Marketing Director", org: "Cybersecurity firm · United Kingdom" },
+  { quote: "Running campaigns in four languages used to mean four agencies. Now it's one team and one report.", role: "SEO Lead", org: "Privacy technology company · Switzerland" },
+  { quote: "The monthly report is the first one our board actually reads: every link, every anchor, every status.", role: "CMO", org: "Fintech start-up · United States" },
+];
 
 export const HOME_FAQS = [
   { q: "What services does TREE PULP & CO specialise in?", a: "Our primary focus is SEO and backlink acquisition: editorial link building, guest posting, blogger outreach and international link building. We also provide digital PR, international SEO, content marketing, influencer marketing and SEO audits." },

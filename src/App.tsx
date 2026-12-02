@@ -1,12 +1,12 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { BrowserRouter, Route, Routes, useLocation } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router";
 import Lenis from "lenis";
 import Home from "@/pages/Home";
 // inner pages load on demand so the homepage ships less JavaScript
 const inner = () => import("@/pages/Inner");
 const page = (k: keyof Awaited<ReturnType<typeof inner>>) => lazy(() => inner().then((m) => ({ default: m[k] as React.ComponentType })));
-const About = page("About"), ServicesIndex = page("ServicesIndex"), ServicePage = page("ServicePage"), Work = page("Work"),
-  CaseStudyPage = page("CaseStudyPage"), Insights = page("Insights"), PostPage = page("PostPage"), ContactPage = page("ContactPage"),
+const About = page("About"), ServicesIndex = page("ServicesIndex"), ServicePage = page("ServicePage"),
+  Insights = page("Insights"), PostPage = page("PostPage"), ContactPage = page("ContactPage"),
   Privacy = page("Privacy"), NotFound = page("NotFound");
 import { CookieConsent } from "@/components/Layout";
 import { PillHeader } from "@/components/inspo/PillHeader";
@@ -58,8 +58,8 @@ function Shell() {
           <Route path="/about" element={<About />} />
           <Route path="/services" element={<ServicesIndex />} />
           <Route path="/services/:slug" element={<ServicePage />} />
-          <Route path="/work" element={<Work />} />
-          <Route path="/work/:slug" element={<CaseStudyPage />} />
+          {/* the agency is new: no portfolio yet, so old /work links go home */}
+          <Route path="/work/*" element={<Navigate to="/" replace />} />
           <Route path="/insights" element={<Insights />} />
           <Route path="/insights/:slug" element={<PostPage />} />
           <Route path="/contact" element={<ContactPage />} />

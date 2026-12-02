@@ -93,7 +93,6 @@ export function Finale({ onCookies }: { onCookies: () => void }) {
         <div>
           <p className="l-col-label">Company</p>
           <Link to="/about">About Us</Link>
-          <Link to="/work">Our Work</Link>
           <Link to="/insights">Insights</Link>
           <Link to="/contact">Contact Us</Link>
         </div>
