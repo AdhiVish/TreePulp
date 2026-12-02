@@ -147,7 +147,7 @@ html.menu-open { overflow: hidden; }
 .d-terrain { justify-content: flex-start; padding-top: 18vh; }
 .d-terrain-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; }
 .d-terrain-head .d-p { max-width: 340px; }
-.d-why { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 46vh; }
+.d-why { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 22vh; }
 .d-why li { padding: 20px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(6, 8, 22, 0.6); backdrop-filter: blur(8px); transition: border-color 0.5s, transform 0.5s; }
 .d-why li:hover { border-color: rgba(169, 155, 255, 0.45); transform: translateY(-4px); }
 .d-why-n { font-family: var(--font-m); font-size: 11px; color: var(--lilac); }
@@ -260,7 +260,7 @@ main section[data-rail="Intro"] h1 { max-width: 12ch; }
   .d-helix-l, .d-helix-r { max-width: none; }
   .d-helix-l { background: rgba(4, 5, 12, 0.55); border-radius: 18px; padding: 16px; backdrop-filter: blur(6px); }
   .d-terrain-head { flex-direction: column; align-items: flex-start; gap: 10px; }
-  .d-why { grid-template-columns: 1fr; margin-top: 30vh; }
+  .d-why { grid-template-columns: 1fr; margin-top: 14vh; }
   .d-posts { grid-template-columns: 1fr; }
   .l-wrap { padding: 0 20px; }
   .l-final-grid, .l-cols { grid-template-columns: 1fr; gap: 36px; margin-top: 60px; }
@@ -370,8 +370,12 @@ main section[data-rail="Intro"] h1 { max-width: 12ch; }
 
 /* What we do: a tall intro with the copy on the left and the particle camera on the right,
    then the photo tiles scroll up over it */
-.d-wide--cam .d-wide-head { min-height: 74vh; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; max-width: 46%; margin-bottom: 30px; }
+.d-wide--cam .d-wide-head { min-height: 92vh; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 0; max-width: 46%; margin-bottom: 40px; padding-bottom: 4vh; }
 .d-wide--cam .d-wide-head .d-p { max-width: 30rem; }
 @media (max-width: 900px) {
   .d-wide--cam .d-wide-head { min-height: 62svh; max-width: none; justify-content: flex-end; }
 }
+
+.d-globe .d-col { width: min(40vw, 520px); }
+.d-globe-pills { margin-top: 26px; }
+@media (max-width: 900px) { .d-globe .d-col { width: 100%; } .d-globe { justify-content: flex-end; } }

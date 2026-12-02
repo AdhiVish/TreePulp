@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { isLand } from "./landmask";
 
 /*
  * One swarm of glowing particles that can take any of nine shapes:
@@ -123,11 +124,48 @@ function buildTargets(n: number) {
   return T;
 }
 
+/** The globe: particles on the continents (Natural Earth land mask) plus a few
+ *  faint latitude/longitude lines so the sphere still reads over the oceans. */
+function buildGlobe(n: number) {
+  const rand = seeded(777);
+  const out = new Float32Array(n * 3);
+  const R = 2.35;
+  const put = (i: number, lon: number, lat: number, r: number) => {
+    const la = (lat * Math.PI) / 180, lo = (lon * Math.PI) / 180;
+    out[i * 3] = Math.cos(la) * Math.cos(lo) * r;
+    out[i * 3 + 1] = Math.sin(la) * r;
+    out[i * 3 + 2] = -Math.cos(la) * Math.sin(lo) * r;
+  };
+  for (let i = 0; i < n; i++) {
+    const pick = rand();
+    if (pick < 0.8) {
+      // a random land point, uniform on the sphere (Antarctica left out)
+      let lon = 0, lat = 0;
+      for (let k = 0; k < 40; k++) {
+        lon = rand() * 360 - 180;
+        lat = (Math.asin(rand() * 2 - 1) * 180) / Math.PI;
+        if (lat > -58 && isLand(lon, lat)) break;
+      }
+      put(i, lon, lat, R * (1 + (rand() - 0.5) * 0.012));
+    } else if (pick < 0.92) {
+      // latitude lines every 30 degrees
+      const lat = (Math.floor(rand() * 5) - 2) * 30;
+      put(i, rand() * 360 - 180, lat + (rand() - 0.5) * 0.6, R * 1.004);
+    } else {
+      // meridians every 30 degrees
+      const lon = Math.floor(rand() * 12) * 30 - 180;
+      put(i, lon + (rand() - 0.5) * 0.6, rand() * 180 - 90, R * 1.004);
+    }
+  }
+  return out;
+}
+
 const vertex = /* glsl */ `
   attribute vec3 aS1; attribute vec3 aS2; attribute vec3 aS3; attribute vec3 aS4;
   attribute vec3 aS5; attribute vec3 aS6; attribute vec3 aS7; attribute vec3 aS8;
   attribute float aRand;
-  attribute vec3 aSeed;     // three randoms per particle, for the procedural shapes (9+)
+  attribute vec3 aSeed;
+  attribute vec3 aGlobe;    // shape 11: the globe with continents     // three randoms per particle, for the procedural shapes (9+)
   uniform float uA;       // shape we're leaving
   uniform float uB;       // shape we're going to
   uniform float uT;       // 0 → 1 between them
@@ -270,33 +308,49 @@ const vertex = /* glsl */ `
     if (k < 24.5) {                      // 24 a rippling sheet of paper: Article
       return vec3((s.x * 2.0 - 1.0) * 2.2, (s.y * 2.0 - 1.0) * 2.8, 0.0) + jit(16.0) * 0.02;
     }
-    if (k < 25.5) {                      // 25 a camera, its lens slowly zooming: home hero
+    if (k < 25.5) {                      // 25 a camera, drawn in glowing outlines; the lens zooms
       float part = s.z;
-      if (part < 0.46) {                 // body: surface of a rounded box
-        vec3 b = vec3(s.x * 2.0 - 1.0, s.y * 2.0 - 1.0, fract(s.z * 17.0) * 2.0 - 1.0);
-        float ax = floor(fract(s.x * 13.7) * 3.0);
-        float sg = fract(s.y * 9.1) < 0.5 ? -1.0 : 1.0;
-        if (ax < 0.5) b.x = sg; else if (ax < 1.5) b.y = sg; else b.z = sg;
-        return b * vec3(1.6, 0.95, 0.55) + jit(17.0) * 0.03;
+      float t = s.x * TAU;
+      vec2 se = vec2(sign(cos(t)) * pow(abs(cos(t)), 0.35), sign(sin(t)) * pow(abs(sin(t)), 0.35));  // rounded rectangle
+      float zoom = 1.0 + 0.3 * sin(uTime * 0.6);
+      if (part < 0.24) {                 // body outline, front and back
+        float z = fract(s.y * 7.0) < 0.5 ? 0.55 : -0.55;
+        return vec3(se.x * 2.7, se.y * 1.55, z) + jit(17.0) * 0.025;
       }
-      float zoom = 1.0 + 0.28 * sin(uTime * 0.7);
-      if (part < 0.78) {                 // lens barrel, with grip rings
-        float a = s.x * TAU;
-        float z = 0.55 + s.y * 0.95 * zoom;
-        float r = 0.66 + (fract(s.y * 6.0) < 0.12 ? 0.05 : 0.0);
-        return vec3(cos(a) * r, sin(a) * r - 0.05, z) + jit(18.0) * 0.02;
+      if (part < 0.28) {                 // depth edges at the four corners
+        vec2 c = vec2(fract(s.y * 3.0) < 0.5 ? -2.55 : 2.55, fract(s.y * 5.0) < 0.5 ? -1.42 : 1.42);
+        return vec3(c, (s.x * 2.0 - 1.0) * 0.55) + jit(18.0) * 0.025;
       }
-      if (part < 0.9) {                  // front glass: concentric rings
-        float a = s.x * TAU;
-        float r = floor(s.y * 5.0) / 5.0 * 0.62 + 0.04;
-        return vec3(cos(a) * r, sin(a) * r - 0.05, 0.55 + 0.95 * zoom) + jit(19.0) * 0.02;
+      if (part < 0.36) {                 // the grip on the right
+        vec2 g = vec2(sign(cos(t)) * pow(abs(cos(t)), 0.5) * 0.45, sign(sin(t)) * pow(abs(sin(t)), 0.5) * 1.35);
+        return vec3(2.05 + g.x, g.y - 0.08, 0.72) + jit(19.0) * 0.025;
       }
-      if (part < 0.97) {                 // viewfinder hump on top
-        vec3 b = vec3(s.x * 2.0 - 1.0, s.y, fract(s.z * 31.0) * 2.0 - 1.0);
-        return vec3(b.x * 0.55, 0.95 + b.y * 0.42, b.z * 0.4 - 0.05) + jit(20.0) * 0.02;
+      if (part < 0.46) {                 // viewfinder hump + hot shoe on top
+        float u = s.y * 2.0 - 1.0;
+        vec2 q = fract(s.x * 3.0) < 0.62
+          ? vec2(u * mix(0.95, 0.6, step(0.0, 0.0)) , 1.55 + (1.0 - abs(u)) * 0.0)
+          : vec2(u * 0.6, 2.25);
+        if (fract(s.x * 7.0) < 0.3) q = vec2(mix(0.95, 0.6, s.y) * (fract(s.x * 11.0) < 0.5 ? -1.0 : 1.0), mix(1.55, 2.25, s.y));
+        return vec3(q, 0.0) + jit(20.0) * vec3(0.02, 0.02, 0.4);
       }
-      float a = s.x * TAU;               // shutter button
-      return vec3(1.05 + cos(a) * 0.2, 1.0, sin(a) * 0.2) + jit(21.0) * 0.02;
+      if (part < 0.51) {                 // shutter button + mode dial
+        vec2 c = fract(s.y * 3.0) < 0.5 ? vec2(1.75, 1.72) : vec2(-1.75, 1.72);
+        float r = fract(s.y * 3.0) < 0.5 ? 0.28 : 0.4;
+        return vec3(c.x + cos(t) * r, c.y + abs(sin(t)) * 0.12, sin(t) * r * 0.5) + jit(21.0) * 0.02;
+      }
+      if (part < 0.8) {                  // lens barrel: rings stepping forward
+        float ring = floor(s.y * 7.0);
+        float r = 1.32 - ring * 0.04 - (ring > 5.5 ? 0.12 : 0.0);
+        float z = 0.55 + ring / 6.0 * 1.25 * zoom;
+        return vec3(cos(t) * r, sin(t) * r - 0.05, z) + jit(22.0) * 0.02;
+      }
+      if (part < 0.97) {                 // front glass: concentric rings, bright centre
+        float r = pow(fract(s.y * 1.0), 0.8) * 1.1;
+        r = floor(r * 6.0) / 6.0 * 1.1 + 0.05;
+        return vec3(cos(t) * r, sin(t) * r - 0.05, 0.55 + 1.25 * zoom) + jit(23.0) * 0.015;
+      }
+      float a2 = t;                      // the little AF lamp
+      return vec3(-2.05 + cos(a2) * 0.12, 0.95 + sin(a2) * 0.12, 0.58);
     }
     if (k < 26.5) {                      // 26 a laptop, its lid gently opening and closing: how we work
       float lid = radians(102.0 + 16.0 * sin(uTime * 0.55));
@@ -350,6 +404,7 @@ const vertex = /* glsl */ `
   }
 
   vec3 shape(float k) {
+    if (abs(k - 11.0) < 0.5) return aGlobe;
     if (k > 8.5) return proc(k);
     if (k < 0.5) return position;
     if (k < 1.5) return aS1;
@@ -377,7 +432,7 @@ const vertex = /* glsl */ `
     // procedural shapes: each with its own slow motion
     else if (k < 9.5) { p.xy = rot(0.25) * p.xy; p.yz = rot(t * 0.2) * p.yz; p.xz = rot(0.35) * p.xz; }
     else if (k < 10.5) { p.xz = rot(t * 0.18) * p.xz; p.yz = rot(0.5) * p.yz; }
-    else if (k < 11.5) { p.xz = rot(t * 0.12) * p.xz; p.yz = rot(0.35) * p.yz; }
+    else if (k < 11.5) { p.xz = rot(t * 0.09 + 1.2) * p.xz; p.yz = rot(0.32) * p.yz; }
     else if (k < 12.5) { p.xz = rot(t * 0.25) * p.xz; p.yz = rot(0.42) * p.yz; }
     else if (k < 13.5) { p.yz = rot(0.9 + sin(t * 0.3) * 0.15) * p.yz; p.xy = rot(sin(t * 0.2) * 0.2) * p.xy; }
     else if (k < 14.5) { p.xz = rot(t * (0.6 + 1.2 / (1.0 + p.y + 2.6))) * p.xz; p.x += sin(p.y * 1.2 + t) * 0.15; }
@@ -391,8 +446,8 @@ const vertex = /* glsl */ `
     else if (k < 22.5) { p.xz = rot(t * 0.05) * p.xz; p += sin(p.yzx * 1.3 + t * 0.4) * 0.12; }
     else if (k < 23.5) { p.xz = rot(t * 0.22) * p.xz; p.yz = rot(0.18) * p.yz; }
     else if (k < 24.5) { p.z += sin(p.x * 1.4 + t * 0.9) * 0.35 + cos(p.y * 1.1 + t * 0.6) * 0.2; p.xz = rot(0.5 + sin(t * 0.2) * 0.15) * p.xz; p.xy = rot(-0.12) * p.xy; }
-    else if (k < 25.5) { p.xz = rot(-0.55 + sin(t * 0.35) * 0.45) * p.xz; p.yz = rot(-0.18 + sin(t * 0.5) * 0.06) * p.yz; p.y += sin(t * 0.8) * 0.08; p *= 0.95; }  // camera pans
-    else if (k < 26.5) { p.xz = rot(0.5 + sin(t * 0.3) * 0.4) * p.xz; p.yz = rot(0.38) * p.yz; }  // laptop turns
+    else if (k < 25.5) { p.xz = rot(-0.42 + sin(t * 0.3) * 0.32) * p.xz; p.yz = rot(-0.12 + sin(t * 0.45) * 0.05) * p.yz; p.y += sin(t * 0.7) * 0.06; p *= 1.32; }  // camera pans, big
+    else if (k < 26.5) { p.xz = rot(sin(t * 0.3) * 0.22) * p.xz; p.yz = rot(-0.62) * p.yz; p.y -= 0.35; }  // laptop: front-on, seen from above
     else { p.xz = rot(sin(t * 0.4) * 0.35) * p.xz; p.yz = rot(0.12) * p.yz; }  // bubbles sway
     return p;
   }
@@ -484,6 +539,7 @@ export function startSwarm(canvas: HTMLCanvasElement): Swarm {
   const rnd = seeded(99);
   for (let i = 0; i < count; i++) r[i] = rnd();
   geo.setAttribute("aRand", new THREE.BufferAttribute(r, 1));
+  geo.setAttribute("aGlobe", new THREE.BufferAttribute(buildGlobe(count), 3));
   const seeds = new Float32Array(count * 3);
   for (let i = 0; i < seeds.length; i++) seeds[i] = rnd();
   geo.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 3));

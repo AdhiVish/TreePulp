@@ -115,7 +115,7 @@ export default function Home() {
       </section>
 
       {/* 2 — services: photo tiles (orbit ring behind, dimmed) */}
-      <section id="services" className="d-sec d-wide d-wide--cam sx" data-shape="25" data-side="right" data-bright="0.9">
+      <section id="services" className="d-sec d-wide d-wide--cam sx" data-shape="25" data-side="center" data-bright="0.85">
         <div className="d-wide-head">
           <div>
             <p className="d-chip sx-item" style={st(0)}>
@@ -266,21 +266,19 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 6 — markets (galaxy) */}
-      <section className="d-sec d-galaxy sx" data-shape="11" data-side="center" data-bright="1">
-        <div className="d-galaxy-top">
+      {/* 6 — worldwide: a big globe with the continents on the right */}
+      <section className="d-sec d-split d-globe sx" data-shape="11" data-side="right" data-bright="1">
+        <div className="d-col">
           <p className="d-chip sx-item" style={st(0)}>
             <span className="d-chip-dot" /> Worldwide
           </p>
           <h2 className="d-h2 sx-item" style={st(1)}>
             One brand. <span className="d-dim">Every market.</span>
           </h2>
-        </div>
-        <div className="d-galaxy-low">
           <p className="d-p sx-item" style={st(2)}>
             We help you reach customers in other countries — in their own language, on websites they trust.
           </p>
-          <div className="d-pills sx-item" style={st(3)}>
+          <div className="d-pills d-globe-pills sx-item" style={st(3)}>
             {BRAND.markets.map((m) => (
               <span key={m}>{m}</span>
             ))}
