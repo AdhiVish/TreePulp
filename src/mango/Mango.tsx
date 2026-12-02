@@ -14,6 +14,9 @@ type Msg = { role: "user" | "assistant"; content: string; page?: string };
 
 const SUGGESTIONS = ["What do you do?", "How much does a website cost?", "Take me to the blog", "How do I get started?"];
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+// The AI endpoint only exists on the local dev/preview server. The live (static) site
+// goes straight to the built-in quick answers, without a failed request first.
+const AI_AVAILABLE = import.meta.env.DEV;
 
 export function Mango() {
   const [open, setOpen] = useState(false);
@@ -22,7 +25,7 @@ export function Mango() {
   ]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
-  const [offline, setOffline] = useState(false);
+  const [offline, setOffline] = useState(!AI_AVAILABLE);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
@@ -92,7 +95,7 @@ export function Mango() {
           <span className="mango-orb mango-orb--lg" aria-hidden />
           <div>
             <p className="mango-name">Mango</p>
-            <p className="mango-status">{offline ? "Offline mode · quick answers" : "AI assistant · answers from this site"}</p>
+            <p className="mango-status">{offline ? "Quick answers about TREE PULP" : "AI assistant · answers from this site"}</p>
           </div>
           <button type="button" className="mango-x" onClick={() => setOpen(false)} aria-label="Close" tabIndex={open ? 0 : -1}>
             ×
