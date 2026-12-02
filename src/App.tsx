@@ -13,6 +13,7 @@ import { PillHeader } from "@/components/inspo/PillHeader";
 import { SwarmBackground } from "@/components/inspo/SwarmBackground";
 import { Curtain } from "@/components/inspo/Curtain";
 import { Finale } from "@/components/inspo/Finale";
+import { Mango } from "@/mango/Mango";
 import { motion } from "motion/react";
 
 /** New route = start at the top (or at #hash). */
@@ -71,6 +72,7 @@ function Shell() {
       </main>
       <Finale onCookies={() => setCookies(true)} />
       <CookieConsent open={cookies} setOpen={setCookies} />
+      <Mango />
     </>
   );
 }
