@@ -14,7 +14,7 @@ const NAMES: [RegExp, string][] = [
   [/^\/services\/.+/, "Service"],
   [/^\/services/, "Services"],
   [/^\/insights\/.+/, "Article"],
-  [/^\/insights/, "Insights"],
+  [/^\/insights/, "Blog"],
   [/^\/contact/, "Contact"],
   [/^\/privacy/, "Privacy"],
 ];
