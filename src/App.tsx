@@ -8,8 +8,8 @@ const page = (k: keyof Awaited<ReturnType<typeof inner>>) => lazy(() => inner().
 const About = page("About"), ServicesIndex = page("ServicesIndex"), ServicePage = page("ServicePage"), Work = page("Work"),
   CaseStudyPage = page("CaseStudyPage"), Insights = page("Insights"), PostPage = page("PostPage"), ContactPage = page("ContactPage"),
   Privacy = page("Privacy"), NotFound = page("NotFound");
-import { CookieConsent, Footer, Loader } from "@/components/Layout";
-import { Header, RankHud } from "@/components/Header";
+import { CookieConsent, Footer } from "@/components/Layout";
+import { PillHeader } from "@/components/inspo/PillHeader";
 import { motion } from "motion/react";
 
 /** New route = start at the top (or at #hash). */
@@ -28,6 +28,11 @@ function ScrollReset() {
 
 function Shell() {
   const [cookies, setCookies] = useState(false);
+  useEffect(() => {
+    const open = () => setCookies(true);
+    window.addEventListener("tp:cookies", open);
+    return () => window.removeEventListener("tp:cookies", open);
+  }, []);
   const { pathname } = useLocation();
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -37,10 +42,8 @@ function Shell() {
   }, []);
   return (
     <>
-      <Loader />
       <ScrollReset />
-      <Header />
-      <RankHud />
+      <PillHeader />
       <main>
         <Suspense fallback={<div className="min-h-screen bg-navy" />}>
         {/* each page rises in after navigation (no exit animation, so scroll never jumps) */}
@@ -61,7 +64,8 @@ function Shell() {
         </motion.div>
         </Suspense>
       </main>
-      <Footer onCookies={() => setCookies(true)} />
+      {/* the home page carries its own closing footer */}
+      {pathname !== "/" && <Footer onCookies={() => setCookies(true)} />}
       <CookieConsent open={cookies} setOpen={setCookies} />
     </>
   );
