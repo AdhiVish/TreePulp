@@ -95,8 +95,8 @@ export function Cursor() {
   );
 }
 
-/** Horizontal divider + five vertical lines with drifting dots (the last carries the progress dashes). */
-export function GridOverlay({ dashes = false }: { dashes?: boolean }) {
+/** Horizontal divider + five vertical lines with drifting dots (the last carries one progress dash per chapter). */
+export function GridOverlay({ dashes = 0 }: { dashes?: number }) {
   return (
     <>
       <div className="grid-horizontal-line" aria-hidden />
@@ -110,11 +110,11 @@ export function GridOverlay({ dashes = false }: { dashes?: boolean }) {
         <div className="grid-line story-progress-container">
           <div className="grid-dot top" />
           <div className="grid-dot bottom" />
-          {dashes && (
+          {dashes > 0 && (
             <div className="story-dashes">
-              {[1, 2, 3, 4].map((i) => (
+              {Array.from({ length: dashes }, (_, i) => (
                 <div key={i} className="story-dash">
-                  <div className="story-dash-fill" id={`dash-fill-${i}`} />
+                  <div className="story-dash-fill" />
                 </div>
               ))}
             </div>

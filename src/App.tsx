@@ -67,7 +67,7 @@ function Shell() {
         )}
         </Suspense>
       </main>
-      {!home && <Footer onCookies={() => setCookies(true)} />}
+      <Footer onCookies={() => setCookies(true)} />
       <CookieConsent open={cookies} setOpen={setCookies} />
     </>
   );
