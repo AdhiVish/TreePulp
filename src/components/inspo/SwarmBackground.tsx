@@ -13,17 +13,25 @@ import { startSwarm, type Swarm } from "./swarm";
  * in to the new page's first shape.
  */
 
+// Each subpage has its own signature shape (procedural shapes 9-24 in swarm.ts),
+// which returns between the page's sections, with a home shape in between.
 const DEFAULTS: [RegExp, number[]][] = [
-  [/^\/about/, [0, 4, 6, 2, 7]],
-  [/^\/services\/.+/, [1, 2, 3, 5, 4, 7, 8]],
-  [/^\/services/, [3, 2, 5, 8]],
-  [/^\/work\/.+/, [0, 5, 4, 8]],
-  [/^\/work/, [6, 5, 8]],
-  [/^\/insights\/.+/, [4, 7, 8]],
-  [/^\/insights/, [4, 5, 8]],
-  [/^\/contact/, [8, 7, 6]],
-  [/^\/privacy/, [4, 2]],
-  [/.*/, [6, 0, 8]],
+  [/^\/about/, [10, 0, 10, 7]], // torus knot: interwoven relationships
+  [/^\/services\/seo-backlink-acquisition/, [9, 5, 9, 3]], // a chain of links
+  [/^\/services\/guest-posting/, [13, 4, 13, 1]], // infinity loop: two-way outreach
+  [/^\/services\/international/, [11, 6, 11, 0]], // a globe of meridians
+  [/^\/services\/digital-pr/, [14, 8, 14, 1]], // a tornado: the buzz
+  [/^\/services\/influencer/, [15, 7, 15, 2]], // a rose
+  [/^\/services\/content-marketing/, [16, 4, 16, 3]], // ripples spreading out
+  [/^\/services\/seo-audits/, [17, 5, 17, 8]], // a crystal: clarity
+  [/^\/services/, [12, 2, 12, 5]], // seven orbs: seven services
+  [/^\/work\/.+/, [23, 3, 23, 4]], // a tower of rings
+  [/^\/work/, [18, 5, 18, 6]], // a cube within a cube
+  [/^\/insights\/.+/, [24, 4, 24, 7]], // a rippling sheet of paper
+  [/^\/insights/, [20, 4, 20, 2]], // a Moebius strip
+  [/^\/contact/, [19, 7, 19, 8]], // two spheres joined: connection
+  [/^\/privacy/, [21, 4]], // a shield
+  [/.*/, [22, 6]], // drifting dust (not found)
 ];
 
 type Sec = { el: HTMLElement; shape: number; side: number; bright: number };

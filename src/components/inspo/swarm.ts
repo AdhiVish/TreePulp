@@ -11,7 +11,9 @@ import * as THREE from "three";
  * form into the next. Colours: lilac on top, blue-violet below.
  */
 
+/** 0-8 are stored per particle; 9-24 are drawn procedurally in the shader. */
 export const SHAPE_COUNT = 9;
+export const SHAPE_TOTAL = 25;
 
 function seeded(seed: number) {
   let s = seed % 2147483647;
@@ -125,6 +127,7 @@ const vertex = /* glsl */ `
   attribute vec3 aS1; attribute vec3 aS2; attribute vec3 aS3; attribute vec3 aS4;
   attribute vec3 aS5; attribute vec3 aS6; attribute vec3 aS7; attribute vec3 aS8;
   attribute float aRand;
+  attribute vec3 aSeed;     // three randoms per particle, for the procedural shapes (9+)
   uniform float uA;       // shape we're leaving
   uniform float uB;       // shape we're going to
   uniform float uT;       // 0 → 1 between them
@@ -141,7 +144,134 @@ const vertex = /* glsl */ `
   varying vec3 vColor;
   varying float vAlpha;
 
+
+  const float PI = 3.14159265;
+  const float TAU = 6.2831853;
+  // small per-particle scatter, so lines read as glowing strands, not hairlines
+  vec3 jit(float k) {
+    return fract(sin(vec3(aSeed.x * 91.7 + k, aSeed.y * 57.3 + k * 2.0, aSeed.z * 33.1 + k * 3.0)) * 43758.5453) - 0.5;
+  }
+  vec3 sph(float a, float b) { float u = a * 2.0 - 1.0; float th = b * TAU; float s = sqrt(1.0 - u * u); return vec3(s * cos(th), u, s * sin(th)); }
+
+  /* procedural shapes, one per subpage (see SwarmBackground PAGES) */
+  vec3 proc(float k) {
+    vec3 s = aSeed;
+    if (k < 9.5) {                       // 9 chain of interlocking links: SEO & backlinks
+      float i = floor(s.x * 5.0);
+      float u = s.y * TAU, v = s.z * TAU;
+      float R = 0.62, r = 0.11 + jit(1.0).x * 0.05;
+      vec3 q = vec3((R + r * cos(v)) * cos(u), (R + r * cos(v)) * sin(u), r * sin(v));
+      if (mod(i, 2.0) > 0.5) q = vec3(q.x, q.z, q.y);
+      q.x += (i - 2.0) * 0.98;
+      return q;
+    }
+    if (k < 10.5) {                      // 10 torus knot: About
+      float t = s.x * TAU;
+      vec3 c = vec3((cos(3.0 * t) + 2.0) * cos(2.0 * t), -sin(3.0 * t), (cos(3.0 * t) + 2.0) * sin(2.0 * t)) * 0.66;
+      return c + sph(s.y, s.z) * (0.2 * sqrt(fract(s.x * 37.0)));
+    }
+    if (k < 11.5) {                      // 11 globe of latitude/longitude lines: International SEO
+      float R = 1.95;
+      if (s.z < 0.5) {
+        float lat = (floor(s.y * 9.0) - 4.0) / 9.0 * PI;
+        float lon = s.x * TAU;
+        return vec3(cos(lat) * cos(lon), sin(lat), cos(lat) * sin(lon)) * R + jit(2.0) * 0.05;
+      }
+      float lon2 = floor(s.y * 12.0) / 12.0 * TAU;
+      float lat2 = (s.x - 0.5) * PI;
+      return vec3(cos(lat2) * cos(lon2), sin(lat2), cos(lat2) * sin(lon2)) * R + jit(3.0) * 0.05;
+    }
+    if (k < 12.5) {                      // 12 seven orbs around a core: Services
+      if (s.z < 0.22) return sph(s.x, s.y) * (0.55 * pow(fract(s.x * 13.0), 0.33));
+      float i = floor(s.x * 7.0);
+      float a = i / 7.0 * TAU;
+      return vec3(cos(a) * 1.95, sin(i * 1.7) * 0.32, sin(a) * 1.95) + sph(fract(s.y * 3.1), s.z) * 0.32;
+    }
+    if (k < 13.5) {                      // 13 infinity loop: Guest posting & outreach
+      float t = s.x * TAU;
+      float d = 1.0 + sin(t) * sin(t);
+      vec3 c = vec3(2.7 * cos(t) / d, sin(t * 2.0) * 0.25, 2.7 * sin(t) * cos(t) / d);
+      return c + sph(s.y, s.z) * 0.17;
+    }
+    if (k < 14.5) {                      // 14 tornado: Digital PR
+      float y = (s.x * 2.0 - 1.0) * 2.6;
+      float a = s.y * TAU;
+      float r = (0.18 + (y + 2.6) * 0.42) * (1.0 + 0.16 * sin(a * 3.0 + y * 3.5));
+      return vec3(cos(a) * r, y, sin(a) * r) + jit(4.0) * 0.08;
+    }
+    if (k < 15.5) {                      // 15 rose: Influencer marketing
+      if (s.z < 0.1) return sph(s.x, s.y) * 0.35;
+      float th = s.x * TAU;
+      float r = 2.5 * abs(cos(2.5 * th));
+      float z = (s.y - 0.5) * 0.5 * (1.0 - r / 2.6);
+      return vec3(cos(th) * r, sin(th) * r, z) + jit(5.0) * 0.06;
+    }
+    if (k < 16.5) {                      // 16 ripple disc of rings: Content marketing
+      float i = floor(s.x * 9.0);
+      float r = 0.3 + i * 0.33;
+      float a = s.y * TAU;
+      return vec3(cos(a) * r, 0.0, sin(a) * r) + jit(6.0) * 0.05;
+    }
+    if (k < 17.5) {                      // 17 octahedron crystal: SEO audits
+      if (s.z < 0.12) return sph(s.y, fract(s.z * 8.0)) * 0.45;
+      vec3 V0 = vec3(0.0, 2.4, 0.0), V1 = vec3(0.0, -2.4, 0.0);
+      float e = floor(s.x * 12.0);
+      float j = mod(e, 4.0);
+      vec3 ring = vec3(cos(j * PI * 0.5), 0.0, sin(j * PI * 0.5)) * 1.75;
+      vec3 ring2 = vec3(cos((j + 1.0) * PI * 0.5), 0.0, sin((j + 1.0) * PI * 0.5)) * 1.75;
+      vec3 a = e < 4.0 ? V0 : (e < 8.0 ? V1 : ring);
+      vec3 b = e < 8.0 ? ring : ring2;
+      return mix(a, b, s.y) + jit(7.0) * 0.06;
+    }
+    if (k < 18.5) {                      // 18 cube within a cube: Our work
+      float h = s.z < 0.35 ? 0.7 : 1.4;
+      float e = floor(s.x * 12.0);
+      float t = s.y * 2.0 - 1.0;
+      float sa = mod(e, 2.0) < 0.5 ? -1.0 : 1.0;
+      float sb = mod(floor(e / 2.0), 2.0) < 0.5 ? -1.0 : 1.0;
+      vec3 c;
+      if (e < 4.0) c = vec3(t, sa, sb);
+      else if (e < 8.0) c = vec3(sa, t, sb);
+      else c = vec3(sa, sb, t);
+      return c * h + jit(8.0) * 0.05;
+    }
+    if (k < 19.5) {                      // 19 two spheres joined by a stream: Contact
+      if (s.z < 0.16) return vec3(mix(-1.35, 1.35, s.x), sin(s.x * PI) * 0.45, 0.0) + jit(9.0) * 0.12;
+      float side = s.x < 0.5 ? -1.0 : 1.0;
+      return vec3(side * 1.55, 0.0, 0.0) + sph(fract(s.x * 2.0), s.y) * (0.95 + jit(10.0).x * 0.08);
+    }
+    if (k < 20.5) {                      // 20 Moebius strip: Insights
+      float u = s.x * TAU, v = (s.y * 2.0 - 1.0) * 0.55;
+      return vec3((1.0 + v * cos(u * 0.5)) * cos(u), v * sin(u * 0.5), (1.0 + v * cos(u * 0.5)) * sin(u)) * 2.0 + jit(11.0) * 0.04;
+    }
+    if (k < 21.5) {                      // 21 shield dome: Privacy
+      float R = 2.3;
+      if (s.z < 0.2) { float a = s.x * TAU; return vec3(cos(a) * R, -0.9, sin(a) * R) + jit(12.0) * 0.06; }
+      if (s.z < 0.6) {
+        float lat = floor(s.y * 6.0) / 6.0 * PI * 0.5;
+        float lon = s.x * TAU;
+        return vec3(cos(lat) * cos(lon) * R, sin(lat) * R * 1.05 - 0.9, cos(lat) * sin(lon) * R) + jit(13.0) * 0.04;
+      }
+      float lon3 = floor(s.y * 10.0) / 10.0 * TAU;
+      float lat3 = s.x * PI * 0.5;
+      return vec3(cos(lat3) * cos(lon3) * R, sin(lat3) * R * 1.05 - 0.9, cos(lat3) * sin(lon3) * R) + jit(14.0) * 0.04;
+    }
+    if (k < 22.5) {                      // 22 drifting dust cloud: not found
+      return sph(s.x, s.y) * 3.2 * pow(s.z, 0.45);
+    }
+    if (k < 23.5) {                      // 23 tower of stacked rings: Case study
+      float i = floor(s.x * 10.0);
+      float y = (i - 4.5) * 0.5;
+      float r = 1.35 - abs(y) * 0.12;
+      float a = s.y * TAU + i * 0.3;
+      return vec3(cos(a) * r, y, sin(a) * r) + jit(15.0) * 0.06;
+    }
+    // 24 a rippling sheet of paper: Article
+    return vec3((s.x * 2.0 - 1.0) * 2.2, (s.y * 2.0 - 1.0) * 2.8, 0.0) + jit(16.0) * 0.02;
+  }
+
   vec3 shape(float k) {
+    if (k > 8.5) return proc(k);
     if (k < 0.5) return position;
     if (k < 1.5) return aS1;
     if (k < 2.5) return aS2;
@@ -164,7 +294,24 @@ const vertex = /* glsl */ `
     else if (k < 5.5) { p.xz = rot(t * 0.12 + 0.6) * p.xz; p.yz = rot(0.45 + sin(t * 0.2) * 0.1) * p.yz; }
     else if (k < 6.5) { p.xz = rot(t * 0.16 + length(p.xz) * 0.04) * p.xz; p.yz = rot(-1.08) * p.yz; }
     else if (k < 7.5) { p.xz = rot(t * 0.35) * p.xz; p.yz = rot(0.35) * p.yz; }
-    else { p *= 1.0 + 0.07 * sin(t * 1.6 - length(p) * 2.5); p.xz = rot(t * 0.08) * p.xz; }
+    else if (k < 8.5) { p *= 1.0 + 0.07 * sin(t * 1.6 - length(p) * 2.5); p.xz = rot(t * 0.08) * p.xz; }
+    // procedural shapes: each with its own slow motion
+    else if (k < 9.5) { p.xy = rot(0.25) * p.xy; p.yz = rot(t * 0.2) * p.yz; p.xz = rot(0.35) * p.xz; }
+    else if (k < 10.5) { p.xz = rot(t * 0.18) * p.xz; p.yz = rot(0.5) * p.yz; }
+    else if (k < 11.5) { p.xz = rot(t * 0.12) * p.xz; p.yz = rot(0.35) * p.yz; }
+    else if (k < 12.5) { p.xz = rot(t * 0.25) * p.xz; p.yz = rot(0.42) * p.yz; }
+    else if (k < 13.5) { p.yz = rot(0.9 + sin(t * 0.3) * 0.15) * p.yz; p.xy = rot(sin(t * 0.2) * 0.2) * p.xy; }
+    else if (k < 14.5) { p.xz = rot(t * (0.6 + 1.2 / (1.0 + p.y + 2.6))) * p.xz; p.x += sin(p.y * 1.2 + t) * 0.15; }
+    else if (k < 15.5) { p.xy = rot(t * 0.12) * p.xy; p.yz = rot(0.55) * p.yz; }
+    else if (k < 16.5) { p.y += sin(length(p.xz) * 4.0 - t * 2.0) * 0.18; p.yz = rot(0.55) * p.yz; }
+    else if (k < 17.5) { p.xz = rot(t * 0.3) * p.xz; p.xy = rot(0.2) * p.xy; }
+    else if (k < 18.5) { p.xz = rot(t * 0.2) * p.xz; p.yz = rot(0.55) * p.yz; }
+    else if (k < 19.5) { p.xz = rot(t * 0.35) * p.xz; p.yz = rot(0.3) * p.yz; }
+    else if (k < 20.5) { p.xz = rot(t * 0.2) * p.xz; p.yz = rot(0.6) * p.yz; }
+    else if (k < 21.5) { p.xz = rot(t * 0.1) * p.xz; p.yz = rot(0.28) * p.yz; }
+    else if (k < 22.5) { p.xz = rot(t * 0.05) * p.xz; p += sin(p.yzx * 1.3 + t * 0.4) * 0.12; }
+    else if (k < 23.5) { p.xz = rot(t * 0.22) * p.xz; p.yz = rot(0.18) * p.yz; }
+    else { p.z += sin(p.x * 1.4 + t * 0.9) * 0.35 + cos(p.y * 1.1 + t * 0.6) * 0.2; p.xz = rot(0.5 + sin(t * 0.2) * 0.15) * p.xz; p.xy = rot(-0.12) * p.xy; }
     return p;
   }
 
@@ -245,6 +392,9 @@ export function startSwarm(canvas: HTMLCanvasElement): Swarm {
   const rnd = seeded(99);
   for (let i = 0; i < count; i++) r[i] = rnd();
   geo.setAttribute("aRand", new THREE.BufferAttribute(r, 1));
+  const seeds = new Float32Array(count * 3);
+  for (let i = 0; i < seeds.length; i++) seeds[i] = rnd();
+  geo.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 3));
   geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 20);
 
   const uniforms = {
@@ -338,7 +488,7 @@ export function startSwarm(canvas: HTMLCanvasElement): Swarm {
     m.x += (tmx - m.x) * (1 - Math.exp(-dt * 2.5));
     m.y += (tmy - m.y) * (1 - Math.exp(-dt * 2.5));
     // slide the swarm to one side of the screen (+1 right, -1 left)
-    camera.setViewOffset(size.w, size.h, -side * 0.24 * size.w, 0, size.w, size.h);
+    camera.setViewOffset(size.w, size.h, -side * 0.28 * size.w, 0, size.w, size.h);
     renderer.render(scene, camera);
   };
   frame();
