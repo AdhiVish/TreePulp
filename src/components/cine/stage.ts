@@ -21,17 +21,17 @@ type Opts = { canvas: HTMLCanvasElement; root: HTMLElement; sections: HTMLElemen
 type Shot = { ang: number; y: number; r: number; look: number; glow: number; halo: number };
 // one per chapter, in page order (extra chapters reuse the last shots)
 const SHOTS: Shot[] = [
-  { ang: -0.3, y: 0.1, r: 9.4, look: 0.25, glow: 1.0, halo: 0 }, // hero
-  { ang: 0.45, y: 0.9, r: 8.4, look: 0.45, glow: 0.9, halo: 0 }, // about
-  { ang: 1.15, y: 2.0, r: 7.4, look: 1.0, glow: 1.0, halo: 0 }, // services: up into the canopy
-  { ang: 1.85, y: -0.9, r: 6.6, look: -0.8, glow: 1.25, halo: 0 }, // clients: low, among the roots
-  { ang: 2.5, y: 0.5, r: 8.6, look: 0.3, glow: 1.0, halo: 0 }, // why
-  { ang: 3.15, y: -0.5, r: 5.6, look: -0.6, glow: 1.2, halo: 0 }, // process: close on the glowing trunk
-  { ang: 3.85, y: 1.2, r: 11.2, look: 0.5, glow: 1.15, halo: 1 }, // markets: wide, canopy halo
-  { ang: 4.5, y: 0.6, r: 8.4, look: 0.35, glow: 1.0, halo: 0 }, // work
-  { ang: 5.1, y: 2.4, r: 8.2, look: 0.9, glow: 0.95, halo: 0 }, // insights
-  { ang: 5.7, y: 0.2, r: 9.0, look: 0.2, glow: 1.0, halo: 0 }, // faq
-  { ang: 6.5, y: 1.6, r: 12.5, look: 0.6, glow: 1.3, halo: 0.35 }, // contact: pulled back, tree lifted above the text
+  { ang: -0.3, y: 0.3, r: 7.6, look: 0.45, glow: 1.0, halo: 0 }, // hero: the whole tree, big and centred
+  { ang: 0.45, y: 1.0, r: 6.9, look: 0.6, glow: 0.95, halo: 0 }, // about
+  { ang: 1.15, y: 2.2, r: 6.2, look: 1.2, glow: 1.0, halo: 0 }, // services: up into the canopy
+  { ang: 1.85, y: -0.9, r: 5.6, look: -0.7, glow: 1.2, halo: 0 }, // clients: low, among the roots
+  { ang: 2.5, y: 0.6, r: 7.0, look: 0.45, glow: 1.0, halo: 0 }, // why
+  { ang: 3.15, y: -0.4, r: 4.8, look: -0.5, glow: 1.15, halo: 0 }, // process: close on the glowing trunk
+  { ang: 3.85, y: 1.2, r: 9.0, look: 0.6, glow: 1.1, halo: 1 }, // markets: wide, canopy halo
+  { ang: 4.5, y: 0.7, r: 7.0, look: 0.5, glow: 1.0, halo: 0 }, // work
+  { ang: 5.1, y: 2.4, r: 6.8, look: 1.0, glow: 0.95, halo: 0 }, // insights
+  { ang: 5.7, y: 0.3, r: 7.4, look: 0.4, glow: 1.0, halo: 0 }, // faq
+  { ang: 6.5, y: 1.6, r: 10.5, look: 0.7, glow: 1.25, halo: 0.35 }, // contact: pulled back, tree lifted above the text
 ];
 
 /* ---------- background: nebula + smoke ---------- */
@@ -122,6 +122,7 @@ const woodFragment = /* glsl */ `
   uniform float uPulse;
   uniform float uGlow;
   uniform float uCoreY;
+  uniform float uTransit;
   varying vec3 vN;
   varying vec3 vW;
   varying float vG;
@@ -145,32 +146,57 @@ const woodFragment = /* glsl */ `
     col += vec3(0.64, 0.57, 1.0) * pulse * 0.85 * uGlow;
     // the bright growing tips while the tree grows
     col += vec3(0.85, 0.8, 1.0) * vFront * 1.6;
-    gl_FragColor = vec4(col, 1.0);
+    gl_FragColor = vec4(col, 0.9 * (1.0 - uTransit * 0.85));
   }
 `;
 
-/* ---------- leaf-lights ---------- */
+/* ---------- particles: glowing bark + full canopy ---------- */
 const leafVertex = /* glsl */ `
   attribute vec3 aColor;
   attribute float aRand;
+  attribute float aGrow;
+  attribute float aType;    // 0 bark · 1 canopy
   uniform float uTime;
   uniform float uGrow;
+  uniform float uPulse;
   uniform float uHalo;
+  uniform float uTransit;   // 0 → 1 → 0 between chapters: the tree dissolves into a swirl and re-forms
+  uniform float uDensity;   // brightness per particle, scaled to the particle count
   uniform float uScale;
   varying vec3 vColor;
   varying float vAlpha;
   void main() {
     vec3 p = position;
-    p += vec3(sin(uTime * 0.7 + aRand * 31.0), cos(uTime * 0.6 + aRand * 17.0), sin(uTime * 0.8 + aRand * 23.0)) * 0.03;
-    vec3 out_ = normalize(p - vec3(0.0, 0.8, 0.0) + 1e-4);
-    p += out_ * uHalo * (0.4 + aRand * 1.4);
+    float canopy = aType;
+    // canopy shimmer
+    p += canopy * vec3(sin(uTime * 0.7 + aRand * 31.0), cos(uTime * 0.6 + aRand * 17.0), sin(uTime * 0.8 + aRand * 23.0)) * 0.025;
+    // markets: the crown breathes outward
+    vec3 fromCrown = normalize(p - vec3(0.0, 0.9, 0.0) + 1e-4);
+    p += canopy * fromCrown * uHalo * (0.3 + aRand * 1.2);
+    // chapter transition: drift outward and swirl round the trunk, then settle back
+    float tr = uTransit * (0.35 + aRand * 0.9);
+    vec3 outward = normalize(vec3(p.x, p.y * 0.4, p.z) + 1e-4);
+    p += outward * tr * (0.6 + canopy * 0.9);
+    p.y += tr * (aRand - 0.3) * 0.8;
+    float ang = tr * (1.2 + aRand * 1.4);
+    float c = cos(ang), s = sin(ang);
+    p.xz = mat2(c, -s, s, c) * p.xz;
+
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
-    float bloom = smoothstep(0.8 + aRand * 0.12, 0.96 + aRand * 0.04, uGrow);
-    gl_PointSize = (0.012 + aRand * 0.022) * uScale / -mv.z * bloom;
-    float tw = 0.55 + 0.45 * sin(uTime * (1.2 + aRand * 2.5) + aRand * 50.0);
-    vColor = aColor * (1.0 + uHalo * 0.4);
-    vAlpha = bloom * tw * 0.5;
+
+    // grows in with the tree: bark lights up as the growth front passes, the crown blooms last
+    float on = smoothstep(aGrow - 0.02, aGrow + 0.03 + aRand * 0.05, uGrow);
+    // light pulses travelling out through the bark
+    float d1 = aGrow - fract(uPulse);
+    float d2 = aGrow - fract(uPulse + 0.5);
+    float pulse = (exp(-d1 * d1 * 380.0) + exp(-d2 * d2 * 380.0)) * (1.0 - canopy * 0.6);
+
+    float size = mix(0.010 + aRand * 0.012, 0.012 + aRand * 0.02, canopy);
+    gl_PointSize = size * (1.0 + pulse * 0.8 + tr * 0.6) * uScale / -mv.z * on;
+    float tw = 0.6 + 0.4 * sin(uTime * (1.2 + aRand * 2.5) + aRand * 50.0);
+    vColor = aColor * (1.0 + pulse * 1.8 + uHalo * canopy * 0.3);
+    vAlpha = on * tw * uDensity * mix(0.75, 0.55, canopy) * (1.0 + tr * 0.4);
   }
 `;
 const softFragment = /* glsl */ `
@@ -226,7 +252,7 @@ export function startStage({ canvas, root, sections }: Opts) {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const size = { w: window.innerWidth, h: window.innerHeight };
   const clock = new THREE.Clock();
-  const maxDpr = phone ? 1.25 : 1.6;
+  const maxDpr = phone ? 1.25 : 1.25;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#000000");
@@ -260,7 +286,7 @@ export function startStage({ canvas, root, sections }: Opts) {
   camera.add(bg);
 
   /* the tree */
-  const { wood, leaves, mist, coreY } = buildWorldTree({ lite: phone });
+  const { wood, leaves, mist, coreY, count } = buildWorldTree({ lite: phone });
   const treeU = {
     uTime: { value: 0 },
     uGrow: { value: reduced ? 1.05 : -0.02 },
@@ -270,8 +296,11 @@ export function startStage({ canvas, root, sections }: Opts) {
     uScale: { value: 1 },
     uCam: { value: new THREE.Vector3() },
     uCoreY: { value: coreY },
+    uTransit: { value: 0 },
+    // a million particles need far less light each than fifty thousand
+    uDensity: { value: Math.min(1, Math.pow(50000 / count, 0.55)) },
   };
-  const woodMat = new THREE.ShaderMaterial({ vertexShader: woodVertex, fragmentShader: woodFragment, uniforms: treeU });
+  const woodMat = new THREE.ShaderMaterial({ vertexShader: woodVertex, fragmentShader: woodFragment, uniforms: treeU, transparent: true });
   const leafMat = new THREE.ShaderMaterial({
     vertexShader: leafVertex, fragmentShader: softFragment, uniforms: treeU,
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
@@ -290,6 +319,27 @@ export function startStage({ canvas, root, sections }: Opts) {
   const coreGlow = new THREE.Points(coreGeo, coreMat);
   coreGlow.renderOrder = -5; // behind the wood, so the trunk reads as lit from within
   pivot.add(coreGlow, new THREE.Mesh(wood, woodMat), new THREE.Points(mist, mistMat), new THREE.Points(leaves, leafMat));
+  // safety net: if this device can't hold a smooth frame rate once the tree has grown,
+  // draw fewer particles (they're shuffled, so the tree looks the same, just less dense)
+  let drawn = count;
+  canvas.dataset.particles = String(count);
+  let fpsT = 0;
+  let fpsN = 0;
+  const adapt = (dt: number) => {
+    if (treeU.uGrow.value < 1.05 || drawn <= count * 0.3) return;
+    fpsT += dt;
+    fpsN++;
+    if (fpsT < 1.5) return;
+    const fps = fpsN / fpsT;
+    fpsT = 0;
+    fpsN = 0;
+    if (fps < 48) {
+      drawn = Math.round(drawn * 0.7);
+      leaves.setDrawRange(0, drawn);
+      canvas.dataset.particles = String(drawn);
+      treeU.uDensity.value = Math.min(1, Math.pow(50000 / drawn, 0.55));
+    }
+  };
   pivot.position.y = -0.25;
   scene.add(pivot);
 
@@ -309,6 +359,8 @@ export function startStage({ canvas, root, sections }: Opts) {
 
   /* overlay bits driven by the loop */
   const fills = Array.from(root.querySelectorAll<HTMLElement>(".story-dash-fill"));
+  const inners = sections.map((s) => s.querySelector<HTMLElement>(".chapter-inner")!);
+  const lastV = sections.map(() => 9);
   const dots = Array.from(root.querySelectorAll<HTMLElement>(".grid-dot"));
 
   /* chapter positions: the scroll value at which each chapter is centred */
@@ -395,7 +447,7 @@ export function startStage({ canvas, root, sections }: Opts) {
     const A = shotAt(i0), B = shotAt(i0 + 1);
     const ang = lerp(A.ang, B.ang, e);
     const camY = lerp(A.y, B.y, e);
-    const r = lerp(A.r, B.r, e) * (phone ? 1.28 : 1);
+    const r = lerp(A.r, B.r, e) * (phone ? 1.3 : 1);
     const lookY = lerp(A.look, B.look, e);
     const glow = lerp(A.glow, B.glow, e);
     const halo = lerp(A.halo, B.halo, e);
@@ -407,16 +459,37 @@ export function startStage({ canvas, root, sections }: Opts) {
     camera.lookAt(look);
     if (phone) camera.setViewOffset(size.w, size.h, 0, size.h * 0.08, size.w, size.h);
     // centred chapters (the finale): lift the tree into the upper half, above the text
-    else camera.setViewOffset(size.w, size.h, -shift * 0.22 * size.w, (1 - Math.abs(shift)) * 0.2 * size.h, size.w, size.h);
+    else camera.setViewOffset(size.w, size.h, -shift * 0.12 * size.w, (1 - Math.abs(shift)) * 0.16 * size.h, size.w, size.h);
 
     // tree: growth on load, pulses (pushed along by scrolling), gentle turn + mouse tilt
     if (treeU.uGrow.value < 1.05) treeU.uGrow.value = Math.min(1.05, treeU.uGrow.value + dt / 3.2);
+    else if (!document.hidden) adapt(dt);
     pulse += dt * 0.11 + Math.abs(f - lastF) * 0.35;
     lastF = f;
     treeU.uTime.value = time;
     treeU.uPulse.value = pulse;
     treeU.uGlow.value = glow;
     treeU.uHalo.value = halo;
+    // between chapters the tree dissolves and re-forms (peaks half-way between two shots)
+    const fr = f - i0;
+    treeU.uTransit.value = reduced ? 0 : Math.pow(Math.sin(Math.PI * fr), 2) * (n > 1 ? 1 : 0);
+
+    // chapter text: rises and fades as it leaves, rises in as the next arrives
+    const vh = size.h;
+    // read every position first, then write (no layout thrash)
+    const rects = sections.map((sec) => sec.getBoundingClientRect());
+    for (let i = 0; i < inners.length; i++) {
+      const rect = rects[i];
+      let v = 0;
+      if (rect.top > 0) v = Math.min(1, rect.top / (vh * 0.85));
+      else if (rect.bottom < vh) v = Math.max(-1, (rect.bottom - vh) / (vh * 0.85));
+      if (Math.abs(v - lastV[i]) < 0.002) continue;
+      lastV[i] = v;
+      const a = Math.abs(v);
+      const el = inners[i];
+      el.style.opacity = String(Math.max(0, 1 - Math.pow(a, 1.6) * 1.15));
+      el.style.transform = `translate3d(0, ${v * 90}px, 0) scale(${1 - a * 0.05})`;
+    }
     treeU.uCam.value.copy(camera.position);
     pivot.rotation.y = time * 0.03 + mouseX * 0.18;
     pivot.rotation.x = mouseY * 0.05;

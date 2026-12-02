@@ -171,31 +171,113 @@ export function buildWorldTree({ lite = false } = {}) {
   const wood = mergeGeometries(parts, false)!;
   parts.forEach((g) => g.dispose());
 
-  /* ---------- leaf-lights around the twig tips ---------- */
-  const nLeaves = lite ? 3000 : 6500;
-  const lp = new Float32Array(nLeaves * 3);
-  const lc = new Float32Array(nLeaves * 3);
-  const lr = new Float32Array(nLeaves);
-  const palette = [new THREE.Color("#a99bff"), new THREE.Color("#c9b8ff"), new THREE.Color("#7958f5"), new THREE.Color("#f6f8fc"), new THREE.Color("#e3c6ff")];
+  /* ---------- particles: glowing bark over every strand + a full canopy ---------- */
+  // desktop 140k particles; phones a light 50k
+  const nBark = lite ? 20000 : 55000;
+  const nCanopy = lite ? 30000 : 85000;
+  const total = nBark + nCanopy;
+  const lp = new Float32Array(total * 3);
+  const lc = new Float32Array(total * 3);
+  const lr = new Float32Array(total);
+  const lg = new Float32Array(total);
+  const lt = new Float32Array(total);
   const v = new THREE.Vector3();
-  for (let i = 0; i < nLeaves; i++) {
-    const tip = tips[Math.floor(rand() * tips.length)];
-    v.set(jit(2), jit(2), jit(2));
-    if (v.lengthSq() > 1) v.multiplyScalar(0.7);
-    v.multiplyScalar(0.55);
-    lp[i * 3] = tip.x + v.x;
-    lp[i * 3 + 1] = tip.y + v.y * 0.8;
-    lp[i * 3 + 2] = tip.z + v.z;
-    const c = palette[Math.floor(rand() * palette.length)];
-    lc[i * 3] = c.r;
-    lc[i * 3 + 1] = c.g;
-    lc[i * 3 + 2] = c.b;
+  const P = new THREE.Vector3();
+  const col = new THREE.Color();
+
+  // bark: spread over all tubes, weighted by how much surface each has
+  const weights = tubes.map((tb) => tb.curve.getLength() * (tb.r0 + tb.r1));
+  const wSum = weights.reduce((a, b) => a + b, 0);
+  const cum: number[] = [];
+  weights.reduce((acc, w, i) => (cum[i] = acc + w / wSum), 0);
+  const pickTube = () => {
+    const x = rand();
+    let lo = 0;
+    let hi = cum.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (cum[mid] < x) lo = mid + 1;
+      else hi = mid;
+    }
+    return tubes[lo];
+  };
+  // pre-sample every tube once (point + radius), so a million bark particles are cheap to place
+  const S = 48;
+  const samples = new Map<Tube, Float32Array>();
+  for (const tb of tubes) {
+    const arr = new Float32Array(S * 4);
+    for (let k = 0; k < S; k++) {
+      const t = k / (S - 1);
+      tb.curve.getPointAt(t, P);
+      arr[k * 4] = P.x;
+      arr[k * 4 + 1] = P.y;
+      arr[k * 4 + 2] = P.z;
+      arr[k * 4 + 3] = tb.r0 + (tb.r1 - tb.r0) * Math.pow(t, 0.8);
+    }
+    samples.set(tb, arr);
+  }
+  const barkLo = new THREE.Color("#5b3be8");
+  const barkHi = new THREE.Color("#c9b8ff");
+  // canopy: dense, full crown — clusters round every twig plus a filled dome
+  const palette = [
+    new THREE.Color("#a99bff"), new THREE.Color("#a99bff"), new THREE.Color("#c9b8ff"),
+    new THREE.Color("#7958f5"), new THREE.Color("#f6f8fc"), new THREE.Color("#e3c6ff"), new THREE.Color("#d9b8ff"),
+  ];
+  let crownTop = -Infinity;
+  for (const tp of tips) crownTop = Math.max(crownTop, tp.y);
+  const domeY = crownTop - 1.05;
+  const barkShare = nBark / total;
+
+  // bark and canopy are mixed in random order, so drawing only the first N keeps the same look
+  for (let i = 0; i < total; i++) {
+    if (rand() < barkShare) {
+      const tb = pickTube();
+      const t = rand();
+      const arr = samples.get(tb)!;
+      const fk = t * (S - 1);
+      const k0 = Math.min(S - 2, Math.floor(fk));
+      const u = fk - k0;
+      const a0 = k0 * 4, a1 = a0 + 4;
+      P.set(arr[a0] + (arr[a1] - arr[a0]) * u, arr[a0 + 1] + (arr[a1 + 1] - arr[a0 + 1]) * u, arr[a0 + 2] + (arr[a1 + 2] - arr[a0 + 2]) * u);
+      const r = (arr[a0 + 3] + (arr[a1 + 3] - arr[a0 + 3]) * u) * (1.02 + rand() * 0.25);
+      v.set(jit(2), jit(2), jit(2)).normalize();
+      lp[i * 3] = P.x + v.x * r;
+      lp[i * 3 + 1] = P.y + v.y * r;
+      lp[i * 3 + 2] = P.z + v.z * r;
+      col.copy(barkLo).lerp(barkHi, Math.min(1, rand() * 0.6 + (tb.level === 0 ? 0.35 : 0.1)));
+      lg[i] = tb.g0 + (tb.g1 - tb.g0) * t;
+      lt[i] = 0;
+    } else {
+      if (rand() < 0.68) {
+        const tip = tips[Math.floor(rand() * tips.length)];
+        v.set(jit(2), jit(2), jit(2));
+        while (v.lengthSq() > 1) v.set(jit(2), jit(2), jit(2));
+        v.multiplyScalar(0.55 + rand() * 0.45);
+        P.copy(tip).add(v);
+      } else {
+        // a rounded dome filling the crown, soft (thinner) towards its edges and underside
+        v.set(jit(2), jit(2), jit(2));
+        while (v.lengthSq() > 1) v.set(jit(2), jit(2), jit(2));
+        P.set(v.x * 3.0, domeY + v.y * 1.35, v.z * 3.0);
+      }
+      col.copy(palette[Math.floor(rand() * palette.length)]);
+      lg[i] = 0.82 + rand() * 0.18;
+      lt[i] = 1;
+      lp[i * 3] = P.x;
+      lp[i * 3 + 1] = P.y;
+      lp[i * 3 + 2] = P.z;
+    }
+    lc[i * 3] = col.r;
+    lc[i * 3 + 1] = col.g;
+    lc[i * 3 + 2] = col.b;
     lr[i] = rand();
   }
   const leaves = new THREE.BufferGeometry();
   leaves.setAttribute("position", new THREE.BufferAttribute(lp, 3));
   leaves.setAttribute("aColor", new THREE.BufferAttribute(lc, 3));
   leaves.setAttribute("aRand", new THREE.BufferAttribute(lr, 1));
+  leaves.setAttribute("aGrow", new THREE.BufferAttribute(lg, 1));
+  leaves.setAttribute("aType", new THREE.BufferAttribute(lt, 1));
 
   /* ---------- canopy mist: big faint sprites ---------- */
   const nMist = lite ? 160 : 320;
@@ -212,5 +294,5 @@ export function buildWorldTree({ lite = false } = {}) {
   mist.setAttribute("position", new THREE.BufferAttribute(mp, 3));
   mist.setAttribute("aRand", new THREE.BufferAttribute(mr, 1));
 
-  return { wood, leaves, mist, coreY: GROUND + 0.9 };
+  return { wood, leaves, mist, coreY: GROUND + 0.9, count: total };
 }
