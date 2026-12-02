@@ -8,8 +8,11 @@ const page = (k: keyof Awaited<ReturnType<typeof inner>>) => lazy(() => inner().
 const About = page("About"), ServicesIndex = page("ServicesIndex"), ServicePage = page("ServicePage"), Work = page("Work"),
   CaseStudyPage = page("CaseStudyPage"), Insights = page("Insights"), PostPage = page("PostPage"), ContactPage = page("ContactPage"),
   Privacy = page("Privacy"), NotFound = page("NotFound");
-import { CookieConsent, Footer } from "@/components/Layout";
+import { CookieConsent } from "@/components/Layout";
 import { PillHeader } from "@/components/inspo/PillHeader";
+import { SwarmBackground } from "@/components/inspo/SwarmBackground";
+import { Curtain } from "@/components/inspo/Curtain";
+import { Finale } from "@/components/inspo/Finale";
 import { motion } from "motion/react";
 
 /** New route = start at the top (or at #hash). */
@@ -43,11 +46,13 @@ function Shell() {
   return (
     <>
       <ScrollReset />
+      <SwarmBackground />
       <PillHeader />
+      <Curtain />
       <main>
         <Suspense fallback={<div className="min-h-screen bg-navy" />}>
         {/* each page rises in after navigation (no exit animation, so scroll never jumps) */}
-        <motion.div key={pathname} initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}>
+        <motion.div key={pathname} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.2, delay: 0.55, ease: [0.16, 1, 0.3, 1] }}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
@@ -64,8 +69,7 @@ function Shell() {
         </motion.div>
         </Suspense>
       </main>
-      {/* the home page carries its own closing footer */}
-      {pathname !== "/" && <Footer onCookies={() => setCookies(true)} />}
+      <Finale onCookies={() => setCookies(true)} />
       <CookieConsent open={cookies} setOpen={setCookies} />
     </>
   );

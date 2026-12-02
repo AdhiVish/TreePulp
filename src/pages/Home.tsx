@@ -2,41 +2,32 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import { BRAND, CASES, HOME_FAQS, INDUSTRIES, POSTS, PROCESS, SERVICES, WHY, fmtDate } from "@/data/site";
 import { Seo } from "@/lib/ui";
-import { startSwarm, type Swarm } from "@/components/inspo/swarm";
-import { Mark } from "@/components/inspo/PillHeader";
 
 /*
- * Home.
- *  1. A dark, pinned stage: one particle swarm morphs per scene as you scroll
- *     (sphere → funnel → helix → terrain → galaxy), with the copy for each
- *     scene fading/blurring in beside it. At the end the dark stage folds up
- *     into a rounded card and reveals the light page underneath.
- *  2. Light sections: services, standards (rows with sliding glass pills),
- *     process, a 3D card stack that fans out (work + insights), FAQ, and a
- *     finale with giant sliding two-tone type and a word-by-word reveal.
+ * Home. All dark: the site-wide particle swarm (SwarmBackground) takes a new
+ * shape for every section here (data-shape) and drifts to the side opposite
+ * the copy (data-side). Copy blurs up slowly as each section enters (.sx).
+ *   0 sphere · hero          1 funnel · how we earn links (swapping word)
+ *   2 ring · services        3 helix · process
+ *   4 terrain · standards    5 lattice · work & insights
+ *   6 galaxy · markets       7 atom · FAQ        (footer: bloom)
  */
 
 const flagship = CASES[0];
-const SCENES = 5;
-const FUNNEL_WORDS = ["Editorial", "International", "Verified"];
-const ABOUT_TEXT =
-  "TREE PULP & CO is a digital services agency helping international businesses strengthen online authority, search visibility and digital presence — through editorial relationships, careful strategy and complete transparency.";
-
-const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const ease = (t: number) => t * t * (3 - 2 * t);
+const WORDS = ["Editorial", "International", "Verified"];
 const st = (i: number) => ({ "--i": i }) as CSSProperties;
 
 function Faq() {
   const [open, setOpen] = useState(0);
   return (
-    <div className="l-faq">
+    <div className="d-faq">
       {HOME_FAQS.map((f, i) => (
-        <div key={f.q} className={`l-faq-item ${open === i ? "is-open" : ""}`}>
+        <div key={f.q} className={`d-faq-item sx-item ${open === i ? "is-open" : ""}`} style={st(i)}>
           <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
             <span>{f.q}</span>
-            <span className="l-faq-sign" aria-hidden />
+            <span className="d-faq-sign" aria-hidden />
           </button>
-          <div className="l-faq-a">
+          <div className="d-faq-a">
             <p>{f.a}</p>
           </div>
         </div>
@@ -46,93 +37,22 @@ function Faq() {
 }
 
 export default function Home() {
-  const stageRef = useRef<HTMLElement>(null);
-  const stickyRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [scene, setScene] = useState(0);
+  const funnelRef = useRef<HTMLElement>(null);
   const [word, setWord] = useState(0);
-  const standardsRef = useRef<HTMLDivElement>(null);
-  const fanRef = useRef<HTMLElement>(null);
-  const marqueeRef = useRef<HTMLDivElement>(null);
-  const revealRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
-    document.documentElement.classList.add("ins-home");
-    let swarm: Swarm | null = null;
-    if (canvasRef.current) swarm = startSwarm(canvasRef.current);
-
-    // in-view reveals for the light sections
-    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("in")), { rootMargin: "0px 0px -12% 0px" });
-    document.querySelectorAll(".l-reveal").forEach((el) => io.observe(el));
-
-    const words = revealRef.current ? Array.from(revealRef.current.querySelectorAll<HTMLElement>("span")) : [];
     let raf = 0;
-    let lastScene = -1;
-    let lastWord = -1;
-
+    let last = -1;
     const update = () => {
       raf = 0;
-      const vh = window.innerHeight;
-
-      /* --- dark stage: scene, morph, collapse --- */
-      const stage = stageRef.current;
-      if (stage) {
-        const r = stage.getBoundingClientRect();
-        const span = r.height - vh;
-        const p = clamp(-r.top / span);
-        const total = SCENES + 1; // five scenes + the fold
-        const sf = Math.min(p * total, SCENES - 0.0001);
-        const i = Math.floor(sf);
-        const fr = sf - i;
-        // morph late in each scene, so the copy has time to be read
-        const m = i + (i < SCENES - 1 ? ease(clamp((fr - 0.58) / 0.42)) : 0);
-        swarm?.setMorph(m);
-        swarm?.setVisible(r.bottom > 0 && r.top < vh);
-        const s = clamp(Math.floor(sf + 0.22), 0, SCENES - 1);
-        if (s !== lastScene) {
-          lastScene = s;
-          setScene(s);
-        }
-        if (i === 1) {
-          const w = clamp(Math.floor(fr * 3.2), 0, 2);
-          if (w !== lastWord) {
-            lastWord = w;
-            setWord(w);
-          }
-        }
-        // the fold: dark stage collapses up into a rounded card
-        const c = ease(clamp((p - SCENES / total) * total));
-        stickyRef.current?.style.setProperty("--c", c.toFixed(4));
-      }
-
-      /* --- standards: knobs glide along their glass tracks --- */
-      standardsRef.current?.querySelectorAll<HTMLElement>(".l-row").forEach((row) => {
-        const rr = row.getBoundingClientRect();
-        const k = clamp((vh * 0.92 - rr.top) / (vh * 0.6));
-        row.style.setProperty("--k", ease(k).toFixed(3));
-      });
-
-      /* --- card stack fans out --- */
-      const fan = fanRef.current;
-      if (fan) {
-        const fr2 = fan.getBoundingClientRect();
-        const q = clamp(-fr2.top / (fr2.height - vh));
-        fan.style.setProperty("--q", ease(clamp(q / 0.75)).toFixed(4));
-      }
-
-      /* --- finale: giant type slides, words darken --- */
-      const mq = marqueeRef.current;
-      if (mq) {
-        const mr = mq.getBoundingClientRect();
-        const t = clamp((vh - mr.top) / (vh + mr.height));
-        mq.style.setProperty("--x", t.toFixed(4));
-      }
-      const rv = revealRef.current;
-      if (rv && words.length) {
-        const rr = rv.getBoundingClientRect();
-        const t = clamp((vh * 0.85 - rr.top) / (rr.height + vh * 0.35));
-        const n = Math.round(t * words.length);
-        words.forEach((w, idx) => w.classList.toggle("on", idx < n));
+      const el = funnelRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const p = Math.min(0.999, Math.max(0, -r.top / Math.max(1, r.height - window.innerHeight)));
+      const w = Math.floor(p * WORDS.length);
+      if (w !== last) {
+        last = w;
+        setWord(w);
       }
     };
     const onScroll = () => {
@@ -140,303 +60,228 @@ export default function Home() {
     };
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
       cancelAnimationFrame(raf);
-      io.disconnect();
-      swarm?.destroy();
-      document.documentElement.classList.remove("ins-home");
     };
   }, []);
 
-  const cards = [
-    { kind: "Case study", title: flagship.approved ? flagship.client : flagship.alias, meta: `${flagship.industry} · ${flagship.market}`, to: `/work/${flagship.slug}`, text: flagship.overview },
-    ...POSTS.map((p) => ({ kind: p.category, title: p.title, meta: `${fmtDate(p.date)} · ${p.read}`, to: `/insights/${p.slug}`, text: p.excerpt })),
-  ];
-
   return (
-    <div className="ins">
+    <div className="dk">
       <Seo title="TREE PULP & CO | International SEO & Editorial Link Building Agency" description={BRAND.tagline} path="/" />
 
-      {/* ================= dark, pinned stage ================= */}
-      <section ref={stageRef} className="ds" aria-label="Introduction">
-        <div ref={stickyRef} className="ds-sticky" data-dark>
-          <canvas ref={canvasRef} className="ds-canvas" aria-hidden />
+      {/* 0 — hero (sphere) */}
+      <section className="d-sec d-hero sx" data-shape="0" data-side="center" data-bright="1">
+        <p className="d-chip sx-item" style={st(0)}>
+          <span className="d-chip-dot" /> International SEO &amp; Link Building Agency
+        </p>
+        <h1 className="d-h1 sx-item" style={st(1)}>
+          Authority that <span className="d-dim">grows from the roots</span>
+        </h1>
+        <p className="d-sub sx-item" style={st(2)}>
+          {BRAND.tagline}
+        </p>
+        <div className="d-ctas sx-item" style={st(3)}>
+          <Link to="/contact" className="btn-pill btn-pill--light">
+            Discuss your project <span className="btn-pill-dot" />
+          </Link>
+          <a href="#services" className="d-link">
+            Explore our services
+          </a>
+        </div>
+        <span className="d-scroll" aria-hidden>
+          Scroll
+        </span>
+      </section>
 
-          {/* 0 — hero */}
-          <div className={`ds-scene ds-hero ${scene === 0 ? "is-on" : ""}`}>
-            <p className="ds-chip">
-              <span className="ds-chip-dot" /> International SEO &amp; Link Building Agency
-            </p>
-            <h1 className="ds-h1">
-              <span className="w">Authority that</span> <span className="w ds-dim">grows from the roots</span>
-            </h1>
-            <p className="ds-sub">{BRAND.tagline}</p>
-            <div className="ds-ctas">
-              <Link to="/contact" className="btn-pill btn-pill--light">
-                Discuss your project <span className="btn-pill-dot" />
-              </Link>
-              <a href="#services" className="btn-ghost-link">
-                Explore our services
-              </a>
-            </div>
-            <div className="ds-foot">
-              <p>
-                <span className="ds-foot-label">Editorial-first</span>
-                Backlinks earned on real, relevant publications — never link farms or networks.
-              </p>
-              <div className="ds-pills">
-                {["Link building", "Digital PR", "International SEO"].map((x) => (
-                  <span key={x}>{x}</span>
-                ))}
-              </div>
-            </div>
+      {/* 1 — funnel: one spaced word swapping as you scroll */}
+      <section ref={funnelRef} className="d-funnel" data-shape="1" data-side="center" data-bright="1">
+        <div className="d-funnel-sticky sx">
+          <p className="d-spaced" key={word}>
+            {WORDS[word]}
+          </p>
+          <div className="d-funnel-note sx-item" style={st(0)}>
+            <p className="d-label">How we earn links</p>
+            <p>Every placement is researched, pitched by hand and verified after it goes live — on publications your buyers already read. Never link farms or networks.</p>
           </div>
-
-          {/* 1 — funnel: one spaced word swapping */}
-          <div className={`ds-scene ds-funnel ${scene === 1 ? "is-on" : ""}`}>
-            <p className="ds-spaced" key={word}>
-              {FUNNEL_WORDS[word]}
-            </p>
-            <p className="ds-note">
-              <span className="ds-foot-label">How we earn links</span>
-              Every placement is researched, pitched by hand and verified after it goes live — on publications your buyers already read.
-            </p>
-          </div>
-
-          {/* 2 — helix: the process, with true counts either side */}
-          <div className={`ds-scene ds-helix ${scene === 2 ? "is-on" : ""}`}>
-            <div className="ds-stat ds-stat--l">
-              <p className="ds-stat-label">Our working process</p>
-              <p className="ds-num">0{PROCESS.length}</p>
-              <ol className="ds-steps">
-                {PROCESS.map((p, i) => (
-                  <li key={p.title} style={st(i)}>
-                    <span>{i + 1}</span> {p.title}
-                  </li>
-                ))}
-              </ol>
-            </div>
-            <div className="ds-stat ds-stat--r">
-              <p className="ds-stat-label">Services</p>
-              <p className="ds-num">0{SERVICES.length}</p>
-              <p className="ds-stat-label">Markets</p>
-              <p className="ds-num">0{BRAND.markets.length}</p>
-              <p className="ds-small">Six steps from brief to verified placement, with your approval at every stage that matters.</p>
-            </div>
-          </div>
-
-          {/* 3 — terrain */}
-          <div className={`ds-scene ds-terrain ${scene === 3 ? "is-on" : ""}`}>
-            <div>
-              <p className="ds-chip">
-                <span className="ds-chip-dot" /> Why choose us
-              </p>
-              <h2 className="ds-h2">
-                Everything revolves <span className="ds-dim">around relevance</span>
-              </h2>
-            </div>
-            <div className="ds-terrain-side">
-              <p>We pursue publications your buyers read, judged on relevance and real audiences — then prove every placement in a transparent report.</p>
-              <div className="ds-ctas">
-                <a href="#standards" className="btn-pill btn-pill--light">
-                  Our standards <span className="btn-pill-dot" />
-                </a>
-              </div>
-            </div>
-          </div>
-
-          {/* 4 — galaxy */}
-          <div className={`ds-scene ds-galaxy ${scene === 4 ? "is-on" : ""}`}>
-            <p className="ds-chip">
-              <span className="ds-chip-dot" /> International &amp; multilingual
-            </p>
-            <h2 className="ds-h2">
-              One brand. <span className="ds-dim">Every market.</span>
-            </h2>
-            <div className="ds-galaxy-low">
-              <p>Outreach and content coordinated in each publisher's own language, with links from publications trusted in every country.</p>
-              <div className="ds-pills ds-pills--center">
-                {BRAND.markets.map((m) => (
-                  <span key={m}>{m}</span>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="ds-progress" aria-hidden>
-            {Array.from({ length: SCENES }, (_, i) => (
-              <span key={i} className={i === scene ? "on" : ""} />
+          <div className="d-funnel-steps" aria-hidden>
+            {WORDS.map((w, i) => (
+              <span key={w} className={i === word ? "on" : ""}>
+                {String(i + 1).padStart(2, "0")} {w}
+              </span>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ================= light page ================= */}
-      <div className="lp">
-        {/* services */}
-        <section id="services" className="l-sec">
-          <div className="l-wrap">
-            <p className="l-eyebrow l-reveal">What we do</p>
-            <h2 className="l-h2 l-reveal">
-              What we grow, <span className="l-dim">for ambitious brands</span>
-            </h2>
-            <p className="l-lead l-reveal">Backlink acquisition is our core. Every other service exists to make your authority stronger, faster and more international.</p>
-            <ul className="l-svc">
-              {SERVICES.map((s, i) => (
-                <li key={s.slug} className="l-reveal" style={st(i)}>
-                  <Link to={`/services/${s.slug}`} className="l-svc-row">
-                    <span className="l-svc-n">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="l-svc-name">
-                      {s.name}
-                      {i === 0 && <em>Core</em>}
-                    </span>
-                    <span className="l-svc-text">{s.short}</span>
-                    <span className="l-svc-go" aria-hidden>
-                      →
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        {/* standards: rows with sliding glass pills */}
-        <section id="standards" className="l-sec">
-          <div className="l-wrap">
-            <p className="l-eyebrow l-reveal">Why choose us</p>
-            <h2 className="l-h2 l-reveal">
-              The standards <span className="l-dim">behind every placement</span>
-            </h2>
-            <div ref={standardsRef} className="l-rows">
-              {WHY.map((w, i) => (
-                <div key={w.title} className="l-row">
-                  <div className="l-row-head">
-                    <span className="l-row-n">{String(i + 1).padStart(2, "0")}</span>
-                    <div>
-                      <p className="l-row-title">{w.title}</p>
-                      <p className="l-row-text">{w.text}</p>
-                    </div>
-                  </div>
-                  <div className={`l-track l-track--${i % 3}`} aria-hidden>
-                    <span className="l-knob" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* process */}
-        <section className="l-sec">
-          <div className="l-wrap">
-            <p className="l-eyebrow l-reveal">Our working process</p>
-            <h2 className="l-h2 l-reveal">
-              Brief to verified, <span className="l-dim">in six steps</span>
-            </h2>
-            <ol className="l-steps">
-              {PROCESS.map((p, i) => (
-                <li key={p.title} className="l-reveal" style={st(i)}>
-                  <span className="l-step-n">{String(i + 1).padStart(2, "0")}</span>
-                  <p className="l-step-title">{p.title}</p>
-                  <p className="l-step-text">{p.text}</p>
-                  <span className="l-step-out">{p.out}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        {/* work + insights: a stack that fans out */}
-        <section ref={fanRef} className="l-fan" aria-label="Selected work and insights">
-          <div className="l-fan-sticky">
-            <p className="l-eyebrow">Portfolio &amp; insights</p>
-            <h2 className="l-h2 l-h2--center">
-              Selected work, <span className="l-dim">told with care</span>
-            </h2>
-            <div className="l-cards">
-              {cards.map((c, i) => (
-                <Link key={c.to} to={c.to} className="l-card" style={{ "--n": i, "--m": cards.length } as CSSProperties}>
-                  <span className="l-card-kind">{c.kind}</span>
-                  <strong>{c.title}</strong>
-                  <span className="l-card-meta">{c.meta}</span>
+      {/* 2 — services (orbit ring) */}
+      <section id="services" className="d-sec d-split sx" data-shape="2" data-side="right" data-bright="0.85">
+        <div className="d-col">
+          <p className="d-chip sx-item" style={st(0)}>
+            <span className="d-chip-dot" /> What we do
+          </p>
+          <h2 className="d-h2 sx-item" style={st(1)}>
+            Everything orbits <span className="d-dim">your authority</span>
+          </h2>
+          <p className="d-p sx-item" style={st(2)}>
+            Backlink acquisition is our core. Every other service exists to make your authority stronger, faster and more international.
+          </p>
+          <ul className="d-list">
+            {SERVICES.map((s, i) => (
+              <li key={s.slug} className="sx-item" style={st(i + 3)}>
+                <Link to={`/services/${s.slug}`} className="d-row">
+                  <span className="d-row-n">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="d-row-name">
+                    {s.name}
+                    {i === 0 && <em>Core</em>}
+                  </span>
+                  <span className="d-row-go" aria-hidden>
+                    →
+                  </span>
+                  <span className="d-row-text">{s.short}</span>
                 </Link>
-              ))}
-            </div>
-            <p className="l-confidential">Client identities and figures are shown only with written approval.</p>
-            <div className="l-industries">
-              {INDUSTRIES.map((x) => (
-                <span key={x.name}>{x.name}</span>
-              ))}
-            </div>
-          </div>
-        </section>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
-        {/* faq */}
-        <section className="l-sec">
-          <div className="l-wrap l-faq-grid">
-            <div>
-              <p className="l-eyebrow l-reveal">FAQs</p>
-              <h2 className="l-h2 l-reveal">
-                Questions, <span className="l-dim">answered plainly</span>
-              </h2>
-              <Link to="/contact" className="btn-pill btn-pill--dark l-reveal">
-                Ask us anything <span className="btn-pill-dot" />
-              </Link>
-            </div>
-            <Faq />
-          </div>
-        </section>
+      {/* 3 — process (helix) with true counts either side */}
+      <section className="d-sec d-helix sx" data-shape="3" data-side="center" data-bright="1">
+        <div className="d-helix-l">
+          <p className="d-label sx-item" style={st(0)}>
+            Our working process
+          </p>
+          <p className="d-num sx-item" style={st(1)}>
+            0{PROCESS.length}
+          </p>
+          <ol className="d-steps">
+            {PROCESS.map((p, i) => (
+              <li key={p.title} className="sx-item" style={st(i + 2)}>
+                <span>{i + 1}</span>
+                <div>
+                  <strong>{p.title}</strong>
+                  <p>{p.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className="d-helix-r">
+          <p className="d-label sx-item" style={st(1)}>
+            Services
+          </p>
+          <p className="d-num sx-item" style={st(2)}>
+            0{SERVICES.length}
+          </p>
+          <p className="d-label sx-item" style={st(3)}>
+            Markets
+          </p>
+          <p className="d-num sx-item" style={st(4)}>
+            0{BRAND.markets.length}
+          </p>
+          <p className="d-small sx-item" style={st(5)}>
+            Six steps from brief to verified placement, with your approval at every stage that matters.
+          </p>
+        </div>
+      </section>
 
-        {/* finale */}
-        <section className="l-final">
-          <div ref={marqueeRef} className="l-marquee" aria-hidden>
-            <p>
-              <span>TREE PULP &amp; CO</span> <span className="l-dim">Where relevance meets</span> <span>authority</span>{" "}
-              <span className="l-dim">· Editorial · International · Verified ·</span>
+      {/* 4 — standards (terrain) */}
+      <section id="standards" className="d-sec d-terrain sx" data-shape="4" data-side="center" data-bright="0.9">
+        <div className="d-terrain-head">
+          <div>
+            <p className="d-chip sx-item" style={st(0)}>
+              <span className="d-chip-dot" /> Why choose us
             </p>
+            <h2 className="d-h2 sx-item" style={st(1)}>
+              Everything revolves <span className="d-dim">around relevance</span>
+            </h2>
           </div>
-          <div className="l-wrap l-final-grid">
-            <div>
-              <p ref={revealRef} className="l-reveal-text">
-                {ABOUT_TEXT.split(" ").map((w, i) => (
-                  <span key={i}>{w} </span>
-                ))}
-              </p>
-              <div className="l-pills">
-                {BRAND.markets.map((m) => (
-                  <span key={m}>{m}</span>
-                ))}
-              </div>
-              <Link to="/about" className="btn-ghost-link btn-ghost-link--dark">
-                More about us
-              </Link>
-            </div>
-            <div className="l-final-cta">
-              <p className="l-final-q">Ready to strengthen your digital authority?</p>
-              <Link to="/contact" className="btn-pill btn-pill--dark">
-                Start a project <span className="btn-pill-dot" />
-              </Link>
-              <a href={`mailto:${BRAND.email}`} className="l-mail">
-                {BRAND.email}
-              </a>
-            </div>
-          </div>
-          <div className="l-wrap l-bottom">
-            <span>© {new Date().getFullYear()} {BRAND.name}</span>
-            <Mark className="l-bottom-mark" />
-            <span className="l-bottom-links">
-              <Link to="/privacy-policy">Privacy</Link>
-              <button type="button" onClick={() => window.dispatchEvent(new Event("tp:cookies"))}>
-                Cookie settings
-              </button>
+          <p className="d-p sx-item" style={st(2)}>
+            The standards behind every placement — what international clients can expect from day one, and every month after.
+          </p>
+        </div>
+        <ul className="d-why">
+          {WHY.map((w, i) => (
+            <li key={w.title} className="sx-item" style={st(i + 3)}>
+              <span className="d-why-n">{String(i + 1).padStart(2, "0")}</span>
+              <strong>{w.title}</strong>
+              <p>{w.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* 5 — work & insights (lattice) */}
+      <section className="d-sec d-split d-split--rev sx" data-shape="5" data-side="left" data-bright="0.8">
+        <div className="d-col">
+          <p className="d-chip sx-item" style={st(0)}>
+            <span className="d-chip-dot" /> Portfolio &amp; insights
+          </p>
+          <h2 className="d-h2 sx-item" style={st(1)}>
+            A network of <span className="d-dim">real publications</span>
+          </h2>
+          <Link to={`/work/${flagship.slug}`} className="d-card d-card--case sx-item" style={st(2)}>
+            <span className="d-label">
+              Case study · {flagship.industry} · {flagship.market}
             </span>
+            <strong>{flagship.approved ? flagship.client : flagship.alias}</strong>
+            <p>{flagship.overview}</p>
+            <span className="d-card-foot">Client identity shown only with written approval · Read the case study →</span>
+          </Link>
+          <div className="d-posts">
+            {POSTS.map((p, i) => (
+              <Link key={p.slug} to={`/insights/${p.slug}`} className="d-card sx-item" style={st(i + 3)}>
+                <span className="d-label">{p.category}</span>
+                <strong>{p.title}</strong>
+                <span className="d-card-meta">
+                  {fmtDate(p.date)} · {p.read}
+                </span>
+              </Link>
+            ))}
           </div>
-        </section>
-      </div>
+          <p className="d-industries sx-item" style={st(8)}>
+            {INDUSTRIES.map((x) => (
+              <span key={x.name}>{x.name}</span>
+            ))}
+          </p>
+        </div>
+      </section>
+
+      {/* 6 — markets (galaxy) */}
+      <section className="d-sec d-galaxy sx" data-shape="6" data-side="center" data-bright="1">
+        <div className="d-galaxy-top">
+          <p className="d-chip sx-item" style={st(0)}>
+            <span className="d-chip-dot" /> International &amp; multilingual
+          </p>
+          <h2 className="d-h2 sx-item" style={st(1)}>
+            One brand. <span className="d-dim">Every market.</span>
+          </h2>
+        </div>
+        <div className="d-galaxy-low">
+          <p className="d-p sx-item" style={st(2)}>
+            Outreach and content coordinated in each publisher's own language, with links from publications trusted in every country.
+          </p>
+          <div className="d-pills sx-item" style={st(3)}>
+            {BRAND.markets.map((m) => (
+              <span key={m}>{m}</span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 7 — FAQ (atom) */}
+      <section className="d-sec d-split sx" data-shape="7" data-side="right" data-bright="0.7">
+        <div className="d-col">
+          <p className="d-chip sx-item" style={st(0)}>
+            <span className="d-chip-dot" /> FAQs
+          </p>
+          <h2 className="d-h2 sx-item" style={st(1)}>
+            Questions, <span className="d-dim">answered plainly</span>
+          </h2>
+          <Faq />
+        </div>
+      </section>
     </div>
   );
 }

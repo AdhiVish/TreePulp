@@ -1,6 +1,6 @@
-import { useEffect, useRef, type ReactNode, type CSSProperties } from "react";
+import { Fragment, useEffect, useRef, type ReactNode, type CSSProperties } from "react";
 import { Link } from "react-router";
-import { motion } from "motion/react";
+import { motion, useInView } from "motion/react";
 import {
   Link2, PenLine, Globe, Megaphone, Users, FileText, ScanSearch, Search, ShieldCheck, ChartColumn, Layers,
   CircleCheck, Crosshair, MessagesSquare, Compass, Radar, Anchor, Eye, Languages, Newspaper, ArrowRight,
@@ -97,10 +97,10 @@ export function Reveal({ children, delay = 0, y = 26, className, as = "div" }: {
   return (
     <C
       className={className}
-      initial={{ opacity: 0, y, scale: 0.975 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-      transition={{ duration: 1, delay, ease: EASE }}
+      initial={{ opacity: 0, y: y + 8, scale: 0.97, filter: "blur(12px)" }}
+      whileInView={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+      viewport={{ once: true, margin: "0px 0px -12% 0px" }}
+      transition={{ duration: 1.5, delay: delay * 1.4, ease: [0.16, 1, 0.3, 1] }}
     >
       {children}
     </C>
@@ -110,23 +110,28 @@ export function Reveal({ children, delay = 0, y = 26, className, as = "div" }: {
 /** Headline whose words rise out of a mask, one after another. */
 export function SplitWords({ text, className, delay = 0, stagger = 0.06, grad = [] as string[] }: { text: string; className?: string; delay?: number; stagger?: number; grad?: string[] }) {
   const words = text.split(" ");
+  // watch the whole line: each word starts clipped out of its mask, so the words themselves never "enter" the view
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "0px 0px -8% 0px" });
   return (
-    <span className={className}>
+    <span ref={ref} className={className}>
       {words.map((w, i) => (
-        <span key={i} className="inline-block overflow-hidden pb-[0.22em] -mb-[0.22em] align-top">
+        <Fragment key={i}>
+        <span className="inline-block overflow-hidden pb-[0.22em] -mb-[0.22em] align-top">
           <motion.span
             className="inline-block origin-bottom"
             initial={{ y: "105%", rotateX: -75, opacity: 0 }}
-            whileInView={{ y: "0%", rotateX: 0, opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 1.1, delay: delay + i * stagger, ease: EASE }}
+            animate={inView ? { y: "0%", rotateX: 0, opacity: 1 } : undefined}
+            transition={{ duration: 1.5, delay: delay + i * stagger * 1.5, ease: [0.16, 1, 0.3, 1] }}
             style={{ transformPerspective: 600 }}
           >
             {/* gradient on an inline child: its paint box covers descenders (an inline-block's box doesn't) */}
             {grad.includes(w) ? <span className="grad-text">{w}</span> : w}
           </motion.span>
-          {i < words.length - 1 && " "}
         </span>
+        {/* the space sits outside the inline-block, where it can't collapse */}
+        {i < words.length - 1 && " "}
+        </Fragment>
       ))}
     </span>
   );
