@@ -137,6 +137,7 @@ const vertex = /* glsl */ `
   uniform float uBright;
   uniform vec2 uMouse;      // gentle parallax (-1..1)
   uniform vec2 uPointer;    // cursor in normalised device coords
+  uniform vec2 uVel;        // cursor velocity (NDC per second, smoothed)
   uniform float uHover;     // 0 → 1 while the cursor is over the page
   uniform float uAspect;
   uniform vec2 uWave;       // click position (NDC)
@@ -329,20 +330,30 @@ const vertex = /* glsl */ `
 
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
 
-    // --- the cursor: particles part around it in a soft swirl and glow ---
+    // --- the cursor: particles are blown away from it and fly off, each at its own
+    //     speed and angle, then drift back once the cursor leaves (uHover fades) ---
     vec4 clip = projectionMatrix * mv;
     vec2 ndc = clip.xy / clip.w;
     vec2 d = (ndc - uPointer) * vec2(uAspect, 1.0);
     float dist = length(d);
-    float field = exp(-dist * dist / 0.045) * uHover;
+    float q = dist / 0.2;
+    float field = uHover / ((1.0 + q * q) * (1.0 + q * q));   // strong near, long soft tail
     vec2 dir = d / max(dist, 1e-4);
-    vec2 push = (dir * (0.55 + aRand * 0.6) + vec2(-dir.y, dir.x) * 0.45) * field;
+    // scatter the direction a little per particle, so they burst rather than form a clean hole
+    float spread = (aRand - 0.5) * 1.1;
+    dir = mat2(cos(spread), -sin(spread), sin(spread), cos(spread)) * dir;
+    vec2 push = dir * field * (0.8 + aRand * 2.2);
+    // the cursor's movement acts like wind: nearby particles are flung along with it
+    float wind = exp(-dist * dist / 0.06) * uHover;
+    push += uVel * wind * (0.12 + aRand * 0.35);
+    // and they lift toward the viewer a touch, so the burst feels 3D
+    mv.z += field * (0.3 + aRand * 1.2);
     // --- click shockwave: a ring expanding from where you clicked ---
     vec2 dw = (ndc - uWave) * vec2(uAspect, 1.0);
     float rw = length(dw);
     float ring = exp(-pow((rw - uWaveT * 1.6) * 9.0, 2.0)) * exp(-uWaveT * 1.8);
     push += (dw / max(rw, 1e-4)) * ring * 0.9;
-    mv.xy += push * (-mv.z) * 0.12;
+    mv.xy += push * (-mv.z) * 0.2;
     gl_Position = projectionMatrix * mv;
     float glowNear = field + ring;
 
@@ -407,6 +418,7 @@ export function startSwarm(canvas: HTMLCanvasElement): Swarm {
     uBright: { value: 0 },
     uMouse: { value: new THREE.Vector2() },
     uPointer: { value: new THREE.Vector2(9, 9) },
+    uVel: { value: new THREE.Vector2() },
     uHover: { value: 0 },
     uAspect: { value: 1 },
     uWave: { value: new THREE.Vector2(9, 9) },
@@ -478,9 +490,20 @@ export function startSwarm(canvas: HTMLCanvasElement): Swarm {
     bright += (target.bright - bright) * (1 - Math.exp(-dt * 1.2));
     uniforms.uBright.value = bright;
     uniforms.uTime.value += reduced ? 0 : dt;
-    px += (tpx - px) * (1 - Math.exp(-dt * 7));
-    py += (tpy - py) * (1 - Math.exp(-dt * 7));
-    hover += ((active ? 1 : 0) - hover) * (1 - Math.exp(-dt * 3));
+    const opx = px, opy = py;
+    px += (tpx - px) * (1 - Math.exp(-dt * 10));
+    py += (tpy - py) * (1 - Math.exp(-dt * 10));
+    // velocity of the cursor, smoothed and capped
+    if (dt > 0 && opx < 5) {
+      const vel = uniforms.uVel.value;
+      const vx = Math.max(-6, Math.min(6, (px - opx) / dt));
+      const vy = Math.max(-6, Math.min(6, (py - opy) / dt));
+      vel.x += (vx - vel.x) * (1 - Math.exp(-dt * 6));
+      vel.y += (vy - vel.y) * (1 - Math.exp(-dt * 6));
+      vel.multiplyScalar(Math.exp(-dt * 2.5)); // the wind dies down when you stop
+    }
+    // fly out quickly, drift back slowly once the cursor has gone
+    hover += ((active ? 1 : 0) - hover) * (1 - Math.exp(-dt * (active ? 5 : 1.4)));
     uniforms.uPointer.value.set(px, py);
     uniforms.uHover.value = hover;
     uniforms.uWaveT.value += dt;
