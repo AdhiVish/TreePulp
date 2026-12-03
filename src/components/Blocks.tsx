@@ -285,6 +285,7 @@ export function ContactForm({ dark }: { dark?: boolean }) {
   const [hp, setHp] = useState(""); // honeypot
   const [t0] = useState(() => Date.now());
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
+  const [errMsg, setErrMsg] = useState(""); // the form service's reason, e.g. "This form needs Activation…"
 
   const set = (k: keyof Fields) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
 
@@ -311,14 +312,15 @@ export function ContactForm({ dark }: { dark?: boolean }) {
       if (BRAND.formEndpoint) {
         const r = await fetch(BRAND.formEndpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(payload) });
         const j = await r.json().catch(() => ({}));
-        if (!r.ok || String(j.success) === "false") throw new Error();
+        if (!r.ok || String(j.success) === "false") throw new Error(typeof j.message === "string" ? j.message : "");
       } else {
         const body = Object.entries(f).map(([k, v]) => `${k}: ${v}`).join("\n");
         window.location.href = `mailto:${BRAND.email}?subject=${encodeURIComponent(payload._subject)}&body=${encodeURIComponent(body)}`;
       }
       setState("done");
       setF(EMPTY);
-    } catch {
+    } catch (err) {
+      setErrMsg(err instanceof Error ? err.message : "");
       setState("error");
     }
   };
@@ -382,7 +384,7 @@ export function ContactForm({ dark }: { dark?: boolean }) {
         </button>
         <p className="flex items-center gap-2 text-[13px] text-mut"><Lock size={14} /> Safe &amp; private</p>
       </div>
-      {state === "error" && <p className="err mt-4">Something went wrong. Please email us at {BRAND.email}.</p>}
+      {state === "error" && <p className="err mt-4">{errMsg || "Something went wrong."} You can also email us at {BRAND.email}.</p>}
     </form>
   );
 }
