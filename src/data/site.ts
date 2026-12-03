@@ -13,7 +13,7 @@ export const BRAND = {
   email: "enquiries@treepulpandco.com",
   // Form handler (Formspree / Web3Forms / WordPress endpoint). Empty = opens the visitor's mail app.
   formEndpoint: "",
-  markets: ["Europe", "United States", "United Kingdom", "Switzerland", "Middle East"],
+  markets: ["Europe", "United States", "United Kingdom", "Switzerland", "Middle East", "Asia", "Australia"],
 };
 
 /** Flip to true ONLY once Proton AG has approved being named (logo, name, project details). */
@@ -251,6 +251,18 @@ export const SERVICES: Service[] = [
 export const svc = (slug: string) => SERVICES.find((s) => s.slug === slug);
 
 /* ---------------------------------------------------------------- home */
+
+/** By the numbers (home). Figures supplied by the user/client, 2026-12-03. */
+export const STATS = [
+  { value: 8, suffix: "", label: "services under one roof" },
+  { value: BRAND.markets.length, suffix: "", label: "markets we serve" },
+  { value: 24, suffix: "h", label: "to reply to every enquiry" },
+  { value: 1500, suffix: "+", label: "hours of SEO work" },
+  { value: 7, suffix: "+", label: "articles written" },
+  { value: 10, suffix: "+", label: "campaigns run" },
+  { value: 10, suffix: "+", label: "businesses helped grow" },
+  { value: 3, suffix: "M+", label: "views generated" },
+];
 
 export const WHY = [
   { icon: "target", title: "Made for you", text: "Every plan is built around your business and goals — never a copy-paste package." },

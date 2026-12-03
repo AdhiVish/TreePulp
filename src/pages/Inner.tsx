@@ -25,7 +25,7 @@ export function About() {
           <Reveal delay={0.1} className="prose-tp">
             <p>That's where our name comes from. Real growth takes time and care — there are no shortcuts. Every good link, post and happy customer is a new branch that makes the whole tree stronger.</p>
             <p>We do eight things: branding and design, SEO, backlinks, content, social media, websites, Google and Meta ads, and influencer marketing. Use one, or let us handle it all.</p>
-            <p>We work with start-ups and growing businesses in Europe, the UK, the USA, Switzerland and the Middle East.</p>
+            <p>We work with start-ups and growing businesses in Europe, the UK, the USA, Switzerland, the Middle East, Asia and Australia.</p>
           </Reveal>
         </div>
       </section>

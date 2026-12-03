@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router";
-import { BRAND, HOME_FAQS, INDUSTRIES, POSTS, PROCESS, SAMPLE_REVIEWS, SERVICES, WHY, fmtDate } from "@/data/site";
+import { motion, useScroll, useTransform } from "motion/react";
+import { BRAND, HOME_FAQS, INDUSTRIES, POSTS, PROCESS, SAMPLE_REVIEWS, SERVICES, STATS, WHY, fmtDate } from "@/data/site";
 import { ServiceTiles } from "@/components/inspo/ServiceTiles";
 import { Seo } from "@/lib/ui";
 
@@ -33,6 +34,26 @@ function Faq() {
         </div>
       ))}
     </div>
+  );
+}
+
+/* By the numbers (like Shaffedits' Stats): each row's number counts in lock-step
+   with your scroll (scroll back and it counts down) while the row slides in from
+   alternating sides and un-skews. Phones: 2-column grid, no slide. */
+function Stat({ value, suffix, label, i }: { value: number; suffix: string; label: string; i: number }) {
+  const ref = useRef<HTMLLIElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "center 0.55"] });
+  const text = useTransform(scrollYProgress, (p) => Math.round(p * value).toLocaleString("en-US"));
+  const x = useTransform(scrollYProgress, [0, 1], [i % 2 ? "18%" : "-18%", "0%"]);
+  const skewX = useTransform(scrollYProgress, [0, 1], [i % 2 ? -14 : 14, 0]);
+  return (
+    <motion.li ref={ref} className={`d-stat ${i % 2 ? "d-stat--flip" : ""}`} style={{ x, skewX }}>
+      <span className="d-stat-n">
+        <motion.span>{text}</motion.span>
+        {suffix}
+      </span>
+      <span className="d-stat-l">{label}</span>
+    </motion.li>
   );
 }
 
@@ -89,9 +110,6 @@ export default function Home() {
             See what we do
           </a>
         </div>
-        <span className="d-scroll" aria-hidden>
-          Scroll
-        </span>
       </section>
 
       {/* 1 — funnel: one spaced word swapping as you scroll */}
@@ -194,6 +212,21 @@ export default function Home() {
               <strong>{w.title}</strong>
               <p>{w.text}</p>
             </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* 4b — by the numbers (ring behind, dimmed) */}
+      <section id="numbers" className="d-sec d-numbers sx" data-shape="2" data-side="center" data-bright="0.45">
+        <p className="d-chip sx-item" style={st(0)}>
+          <span className="d-chip-dot" /> By the numbers
+        </p>
+        <h2 className="d-h2 sx-item" style={st(1)}>
+          Numbers, because <span className="d-dim">clients like numbers.</span>
+        </h2>
+        <ul className="d-stats">
+          {STATS.map((s, i) => (
+            <Stat key={s.label} {...s} i={i} />
           ))}
         </ul>
       </section>

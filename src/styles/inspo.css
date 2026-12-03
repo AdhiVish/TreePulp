@@ -154,6 +154,14 @@ html.menu-open { overflow: hidden; }
 .d-why strong { display: block; margin-top: 14px; font-family: var(--font-h); font-weight: 500; font-size: 16.5px; }
 .d-why p { margin-top: 6px; font-size: 13.5px; line-height: 1.55; color: rgba(255, 255, 255, 0.6); }
 
+/* by the numbers (Shaffedits-style stacked rows) */
+.d-numbers { overflow-x: clip; }
+.d-stats { margin-top: 8vh; }
+.d-stat { display: flex; align-items: baseline; gap: 40px; padding: 22px 0; border-top: 1px solid rgba(255, 255, 255, 0.1); will-change: transform; }
+.d-stat--flip { flex-direction: row-reverse; text-align: right; }
+.d-stat-n { font-family: var(--font-h); font-weight: 800; font-size: clamp(52px, 9.5vw, 128px); line-height: 0.85; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; padding-right: 0.04em; background: linear-gradient(120deg, #eedcff, #a99bff 55%, #6d5cff); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.d-stat-l { max-width: 20ch; font-family: var(--font-h); font-weight: 500; font-size: clamp(16px, 1.7vw, 24px); line-height: 1.2; color: #fff; }
+
 /* lattice: cards */
 .d-card { display: block; padding: 20px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(6, 8, 22, 0.62); backdrop-filter: blur(8px); transition: border-color 0.5s, transform 0.5s, background 0.5s; }
 .d-card:hover { border-color: rgba(169, 155, 255, 0.5); transform: translateY(-4px); background: rgba(20, 16, 56, 0.7); }
@@ -261,6 +269,10 @@ main section[data-rail="Intro"] h1 { max-width: 12ch; }
   .d-helix-l { background: rgba(4, 5, 12, 0.55); border-radius: 18px; padding: 16px; backdrop-filter: blur(6px); }
   .d-terrain-head { flex-direction: column; align-items: flex-start; gap: 10px; }
   .d-why { grid-template-columns: 1fr; margin-top: 14vh; }
+  .d-stats { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; }
+  .d-stat, .d-stat--flip { flex-direction: column; align-items: flex-start; text-align: left; gap: 6px; padding: 16px 0; transform: none !important; }
+  .d-stat-n { font-size: clamp(34px, 10vw, 46px); }
+  .d-stat-l { font-size: 14px; }
   .d-posts { grid-template-columns: 1fr; }
   .l-wrap { padding: 0 20px; }
   .l-final-grid, .l-cols { grid-template-columns: 1fr; gap: 36px; margin-top: 60px; }
