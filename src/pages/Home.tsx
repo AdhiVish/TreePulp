@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import { motion, useScroll, useTransform } from "motion/react";
-import { BRAND, HOME_FAQS, INDUSTRIES, POSTS, PROCESS, SAMPLE_REVIEWS, SERVICES, STATS, WHY, fmtDate } from "@/data/site";
+import { BRAND, HOME_FAQS, INDUSTRIES, POSTS, PROCESS, REVIEWS, SERVICES, STATS, WHY, fmtDate } from "@/data/site";
 import { ServiceTiles } from "@/components/inspo/ServiceTiles";
 import { Seo } from "@/lib/ui";
 
@@ -231,7 +231,7 @@ export default function Home() {
         </ul>
       </section>
 
-      {/* 5 — client reviews (lattice) — PLACEHOLDERS until real reviews are approved */}
+      {/* 5 — client reviews (lattice) — placeholder names until real reviews are approved */}
       <section className="d-sec d-split d-split--rev sx" data-shape="27" data-side="left" data-bright="0.8">
         <div className="d-col">
           <p className="d-chip sx-item" style={st(0)}>
@@ -240,27 +240,25 @@ export default function Home() {
           <h2 className="d-h2 sx-item" style={st(1)}>
             What clients <span className="d-dim">say about us</span>
           </h2>
-          <p className="d-sample sx-item" style={st(2)}>Sample reviews · placeholders until we have real ones</p>
           <div className="d-reviews">
-            {SAMPLE_REVIEWS.map((r, i) => (
-              <figure key={r.role} className="d-review sx-item" style={st(i + 3)}>
+            {REVIEWS.map((r, i) => (
+              <figure key={r.name} className="d-review sx-item" style={st(i + 3)}>
                 <span className="d-review-mark" aria-hidden>
                   &ldquo;
                 </span>
                 <blockquote>{r.quote}</blockquote>
                 <figcaption>
                   <span className="d-review-avatar" aria-hidden>
-                    {r.role
+                    {r.name
                       .split(" ")
                       .map((w) => w[0])
                       .join("")
                       .slice(0, 2)}
                   </span>
                   <span>
-                    <strong>{r.role}</strong>
+                    <strong>{r.name}</strong>
                     <em>{r.org}</em>
                   </span>
-                  <span className="d-review-tag">Sample</span>
                 </figcaption>
               </figure>
             ))}

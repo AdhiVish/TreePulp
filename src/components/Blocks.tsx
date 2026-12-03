@@ -305,11 +305,13 @@ export function ContactForm({ dark }: { dark?: boolean }) {
     if (hp || Date.now() - t0 < 3000) { setState("done"); return; }
 
     setState("sending");
-    const payload = { ...f, _subject: `New enquiry: ${f.service} — ${f.company}` };
+    // FormSubmit (formsubmit.co) emails each enquiry to BRAND.email; replies go to the sender
+    const payload = { ...f, _subject: `New enquiry: ${f.service} — ${f.company}`, _replyto: f.email, _template: "table", _captcha: "false" };
     try {
       if (BRAND.formEndpoint) {
         const r = await fetch(BRAND.formEndpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(payload) });
-        if (!r.ok) throw new Error();
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || String(j.success) === "false") throw new Error();
       } else {
         const body = Object.entries(f).map(([k, v]) => `${k}: ${v}`).join("\n");
         window.location.href = `mailto:${BRAND.email}?subject=${encodeURIComponent(payload._subject)}&body=${encodeURIComponent(body)}`;

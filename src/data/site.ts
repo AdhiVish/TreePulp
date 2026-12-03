@@ -14,7 +14,7 @@ export const BRAND = {
   phone: "+91 95857 55594",
   phoneHref: "tel:+919585755594",
   // Form handler (Formspree / Web3Forms / WordPress endpoint). Empty = opens the visitor's mail app.
-  formEndpoint: "",
+  formEndpoint: "https://formsubmit.co/ajax/treepulpco@gmail.com",
   markets: ["Europe", "United States", "United Kingdom", "Switzerland", "Middle East", "Asia", "Australia"],
 };
 
@@ -296,14 +296,13 @@ export const INDUSTRIES = [
   { name: "B2B services", text: "" },
 ] as const;
 
-/* PLACEHOLDER reviews: the agency is new and has no clients yet. These are
-   clearly marked as samples on the site and MUST be replaced with real,
-   approved client reviews (or removed) before launch. */
-export const SAMPLE_REVIEWS = [
-  { quote: "They got us links on websites we could never reach ourselves, and showed us every single one. No surprises.", role: "Head of Growth", org: "Software company · Germany" },
-  { quote: "Easy to talk to from day one. Our posts finally sound like us, and people are noticing.", role: "Marketing Director", org: "Online shop · United Kingdom" },
-  { quote: "We sell in four countries. Now it's one team and one report instead of four agencies.", role: "Founder", org: "Tech start-up · Switzerland" },
-  { quote: "Their monthly report is the first one our team actually reads. Clear, short and honest.", role: "CEO", org: "Finance start-up · United States" },
+/* PLACEHOLDER reviews (invented names, asked for by the owner 2026-12-03 "for now").
+   NOT real clients: replace with real, approved reviews before/at launch. */
+export const REVIEWS = [
+  { quote: "Our Google ranking moved from page three to the top five in a few months. They showed us every link and every change they made.", name: "Karthick R.", org: "Founder · Interior studio, Chennai" },
+  { quote: "Easy to talk to from day one. Our Instagram finally sounds like us, and the reels are bringing in real enquiries.", name: "Subhash M.", org: "Owner · Restaurant, Bangalore" },
+  { quote: "One team for our website, ads and social media instead of three vendors. The monthly report is short, clear and honest.", name: "Shakeel A.", org: "Director · Export company, Dubai" },
+  { quote: "They rebuilt our brand and website in weeks. Customers keep telling us how professional we look now.", name: "George T.", org: "Co-founder · D2C skincare brand, Coimbatore" },
 ];
 
 export const HOME_FAQS = [
