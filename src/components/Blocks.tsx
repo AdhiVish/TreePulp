@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
-import { ArrowRight, ArrowUpRight, Check, ChevronRight, Lock, Mail, Minus, Plus, ShieldCheck } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, ChevronRight, Lock, Mail, Minus, Phone, Plus, ShieldCheck } from "lucide-react";
 import { BRAND, CASES, PROCESS, SERVICES, fmtDate, type CaseStudy, type Post } from "@/data/site";
 import { BtnLink, Reveal, SplitWords } from "@/lib/ui";
 
@@ -400,6 +400,7 @@ export function CtaBand({ title = "Ready to grow your business?", text = "Tell u
           <div className="mt-10 flex flex-wrap justify-center gap-3">
             <BtnLink to="/contact">Get a free quote</BtnLink>
             <a href={`mailto:${BRAND.email}`} className="btn-ghost"><Mail size={17} /> {BRAND.email}</a>
+            <a href={BRAND.phoneHref} className="btn-ghost"><Phone size={17} /> {BRAND.phone}</a>
           </div>
         </Reveal>
       </div>

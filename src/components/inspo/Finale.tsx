@@ -79,6 +79,9 @@ export function Finale({ onCookies }: { onCookies: () => void }) {
           <a href={`mailto:${BRAND.email}`} className="l-mail">
             {BRAND.email}
           </a>
+          <a href={BRAND.phoneHref} className="l-mail">
+            {BRAND.phone}
+          </a>
         </div>
       </div>
       <div className="l-wrap l-cols">

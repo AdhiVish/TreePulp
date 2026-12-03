@@ -10,7 +10,9 @@ export const BRAND = {
   tagline: "We help businesses grow online — with great design, smart marketing and real results.",
   // PLACEHOLDERS: replace with the client's real domain + business email before launch
   domain: "https://www.treepulpandco.com",
-  email: "enquiries@treepulpandco.com",
+  email: "treepulpco@gmail.com",
+  phone: "+91 95857 55594",
+  phoneHref: "tel:+919585755594",
   // Form handler (Formspree / Web3Forms / WordPress endpoint). Empty = opens the visitor's mail app.
   formEndpoint: "",
   markets: ["Europe", "United States", "United Kingdom", "Switzerland", "Middle East", "Asia", "Australia"],

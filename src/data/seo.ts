@@ -119,11 +119,12 @@ export const PAGES: Record<string, PageSeo> = {
   },
 };
 
-/** Business details for structured data. PLACEHOLDER email until the client confirms. */
+/** Business details for structured data (email + phone confirmed by the user 2026-12-03). */
 export const BUSINESS = {
   name: "Tree Pulp & Co",
   legalName: "TREE PULP & CO",
-  email: "enquiries@treepulpandco.com",
+  email: "treepulpco@gmail.com",
+  phone: "+91-95857-55594",
   // Chennai first (local SEO), then the Indian cities we target, then international markets
   city: "Chennai",
   region: "Tamil Nadu",
@@ -170,6 +171,7 @@ export function structuredData(siteUrl: string) {
       url: `${siteUrl}/`,
       logo: `${siteUrl}/favicon.svg`,
       email: b.email,
+      telephone: b.phone,
       address: { "@type": "PostalAddress", addressLocality: b.city, addressRegion: b.region, addressCountry: b.country },
       areaServed: b.areaServed.map(({ type, name }) => ({ "@type": type, name })),
       knowsAbout: b.services,

@@ -119,6 +119,9 @@ export function PillHeader() {
             <a href={`mailto:${BRAND.email}`} className="ph-mail" tabIndex={open ? 0 : -1}>
               {BRAND.email}
             </a>
+            <a href={BRAND.phoneHref} className="ph-mail" tabIndex={open ? 0 : -1}>
+              {BRAND.phone}
+            </a>
           </div>
         </div>
       </div>

@@ -1,6 +1,6 @@
 import { Link, Navigate, useParams } from "react-router";
 import { motion } from "motion/react";
-import { ArrowRight, ArrowUpRight, Ban, Check, Clock, Globe2, Lock, Mail, ShieldCheck } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Ban, Check, Clock, Globe2, Lock, Mail, Phone, ShieldCheck } from "lucide-react";
 import { BRAND, CASES, HOME_FAQS, POSTS, SERVICES, fmtDate, svc } from "@/data/site";
 import { SITE_URL } from "@/data/seo";
 import { BtnLink, IconTile, Reveal, SectionHead, Seo, SpotGroup } from "@/lib/ui";
@@ -403,6 +403,10 @@ export function ContactPage() {
             <div className="card !transform-none p-7">
               <Mail className="text-violet" /><p className="mt-4 text-[13px] text-mut">Email us directly</p>
               <a href={`mailto:${BRAND.email}`} className="font-h mt-1 block text-[19px] font-bold break-all hover:text-violet">{BRAND.email}</a>
+            </div>
+            <div className="card !transform-none p-7">
+              <Phone className="text-violet" /><p className="mt-4 text-[13px] text-mut">Call or WhatsApp us</p>
+              <a href={BRAND.phoneHref} className="font-h mt-1 block text-[19px] font-bold hover:text-violet">{BRAND.phone}</a>
             </div>
             <div className="card !transform-none p-7">
               <p className="font-h text-[19px] font-bold tracking-[-0.02em]">What happens next</p>
