@@ -7,7 +7,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { IconKey } from "@/data/site";
-import { BRAND } from "@/data/site";
+import { PAGES, SITE_URL } from "@/data/seo";
 
 declare global {
   interface Window {
@@ -49,7 +49,10 @@ export function IconTile({ k, dark, size = 48 }: { k: IconKey; dark?: boolean; s
 /* --------------------------------------------------------------- SEO head */
 
 /** Per-page title, description, canonical and optional JSON-LD (a CMS would own these). */
-export function Seo({ title, description, path, jsonLd }: { title: string; description: string; path: string; jsonLd?: object }) {
+export function Seo({ title: t0, description: d0, path, jsonLd }: { title: string; description: string; path: string; jsonLd?: object }) {
+  // keyword-mapped titles/descriptions in src/data/seo.ts win over the page's own
+  const title = PAGES[path]?.title ?? t0;
+  const description = PAGES[path]?.description ?? d0;
   useEffect(() => {
     document.title = title;
     const set = (sel: string, attr: string, val: string, make: () => HTMLElement) => {
@@ -65,7 +68,7 @@ export function Seo({ title, description, path, jsonLd }: { title: string; descr
       m.setAttribute(prop ? "property" : "name", name);
       return m;
     };
-    const url = BRAND.domain + path;
+    const url = SITE_URL + (path === "/" ? "/" : path);
     set('meta[name="description"]', "content", description, meta("description"));
     set('meta[property="og:title"]', "content", title, meta("og:title", true));
     set('meta[property="og:description"]', "content", description, meta("og:description", true));

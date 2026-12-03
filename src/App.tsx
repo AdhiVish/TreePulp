@@ -17,6 +17,9 @@ import { Finale } from "@/components/inspo/Finale";
 import { motion } from "motion/react";
 
 /** New route = start at the top (or at #hash). */
+// we restore scroll ourselves: the browser jumping first made the swarm and text twitch
+if (typeof history !== "undefined" && "scrollRestoration" in history) history.scrollRestoration = "manual";
+
 function ScrollReset() {
   const { pathname, hash } = useLocation();
   useEffect(() => {

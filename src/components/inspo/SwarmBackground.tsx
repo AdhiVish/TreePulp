@@ -74,6 +74,7 @@ export function SwarmBackground() {
         if (phone && i > 0) bright *= 0.75;
         return { el, shape, side, bright };
       });
+      stale = false;
       const vh = window.innerHeight;
       centres = secs.map(({ el }) => {
         const r = el.getBoundingClientRect();
@@ -87,15 +88,22 @@ export function SwarmBackground() {
     // page change: flow from the old shape to the new page's first shape
     let flow: { from: number; t: number } | null = null;
     let lastShape = 0;
+    // sections of the old page are stale until the new page has been measured
+    let stale = false;
     changeRef.current = () => {
       flow = { from: lastShape, t: 0 };
       q = qs = 0;
+      stale = true;
+      lastY = window.scrollY;
+      vel = 0;
+      requestAnimationFrame(() => requestAnimationFrame(collect));
     };
 
     let raf = 0;
     let last = performance.now();
     let lastY = window.scrollY;
     let vel = 0;
+    let spin = 0;
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       const dt = Math.min(0.1, (now - last) / 1000);
@@ -121,8 +129,12 @@ export function SwarmBackground() {
       qs += (q - qs) * (reduced ? 1 : 1 - Math.exp(-dt * 4.5));
       // scroll speed in screens per second (smoothed), and a turn driven by page position
       const vh = window.innerHeight || 1;
-      const rawV = dt > 0 ? (s - lastY) / dt / vh : 0;
+      // a jump (route change, scroll reset, anchor link) is not a scroll: no burst, no spin back
+      const ds = s - lastY;
       lastY = s;
+      const jump = Math.abs(ds) > vh * 0.9 || stale;
+      const rawV = !jump && dt > 0 ? ds / dt / vh : 0;
+      if (!jump) spin += (ds / vh) * 0.32;
       vel += (Math.max(-4, Math.min(4, rawV)) - vel) * (1 - Math.exp(-dt * 8));
       const i0 = Math.min(n - 1, Math.floor(qs));
       const i1 = Math.min(n - 1, i0 + 1);
@@ -135,7 +147,7 @@ export function SwarmBackground() {
         side: A.side + (B.side - A.side) * ft,
         bright: A.bright + (B.bright - A.bright) * ft,
         vel,
-        spin: (s / vh) * 0.32,
+        spin,
       };
       if (flow) {
         flow.t = Math.min(1, flow.t + dt / 2.2);

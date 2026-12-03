@@ -2,6 +2,7 @@ import { Link, Navigate, useParams } from "react-router";
 import { motion } from "motion/react";
 import { ArrowRight, ArrowUpRight, Ban, Check, Clock, Globe2, Lock, Mail, ShieldCheck } from "lucide-react";
 import { BRAND, CASES, HOME_FAQS, POSTS, SERVICES, fmtDate, svc } from "@/data/site";
+import { SITE_URL } from "@/data/seo";
 import { BtnLink, IconTile, Reveal, SectionHead, Seo, SpotGroup } from "@/lib/ui";
 import { ContactForm, CtaBand, Faq, PageHero, PostCard, PostCover, ProcessFlow } from "@/components/Blocks";
 import { ServiceTiles, servicePhoto } from "@/components/inspo/ServiceTiles";
@@ -120,9 +121,9 @@ export function ServicePage() {
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "Service", name: s.name, description: s.meta.description, provider: { "@type": "Organization", name: BRAND.name, url: BRAND.domain }, areaServed: BRAND.markets },
+      { "@type": "Service", name: s.name, description: s.meta.description, provider: { "@type": "Organization", name: BRAND.name, url: `${SITE_URL}/` }, areaServed: BRAND.markets },
       { "@type": "FAQPage", mainEntity: s.faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
-      { "@type": "BreadcrumbList", itemListElement: [["Home", "/"], ["Services", "/services"], [s.name, `/services/${s.slug}`]].map(([n, p], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: BRAND.domain + p })) },
+      { "@type": "BreadcrumbList", itemListElement: [["Home", "/"], ["Services", "/services"], [s.name, `/services/${s.slug}`]].map(([n, p], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: SITE_URL + p })) },
     ],
   };
 
@@ -363,7 +364,7 @@ export function PostPage() {
   const { slug = "" } = useParams();
   const p = POSTS.find((x) => x.slug === slug);
   if (!p) return <NotFound />;
-  const ld = { "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.excerpt, datePublished: p.date, author: { "@type": "Organization", name: BRAND.name }, publisher: { "@type": "Organization", name: BRAND.name }, mainEntityOfPage: `${BRAND.domain}/insights/${p.slug}` };
+  const ld = { "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.excerpt, datePublished: p.date, author: { "@type": "Organization", name: BRAND.name }, publisher: { "@type": "Organization", name: BRAND.name }, mainEntityOfPage: `${SITE_URL}/insights/${p.slug}` };
   return (
     <>
       <Seo title={`${p.title} | TREE PULP & CO`} description={p.excerpt} path={`/insights/${p.slug}`} jsonLd={ld} />

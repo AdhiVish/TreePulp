@@ -60,6 +60,7 @@ export function ScrollFX() {
       heads = Array.from(document.querySelectorAll<HTMLElement>(".d-hero .d-h1"));
     };
 
+    const cache = new WeakMap<HTMLElement, string>();
     let raf = 0;
     const tick = () => {
       raf = requestAnimationFrame(tick);
@@ -76,6 +77,9 @@ export function ScrollFX() {
         const e = clamp((vh - r.top) / (vh * 0.38) - stagger);
         // leave: as its bottom passes from 30% to 0% of the screen
         const x = clamp((vh * 0.3 - r.bottom) / (vh * 0.3));
+        const key = e.toFixed(3) + x.toFixed(3);
+        if (cache.get(el) === key) continue;
+        cache.set(el, key);
         el.style.setProperty("--e", e.toFixed(3));
         el.style.setProperty("--x", x.toFixed(3));
       }
@@ -83,8 +87,10 @@ export function ScrollFX() {
       for (const h of heads) {
         const sec = h.closest("section");
         if (!sec) continue;
-        const p = clamp(window.scrollY / sec.offsetHeight);
-        h.style.setProperty("--out", p.toFixed(3));
+        const p = clamp(window.scrollY / sec.offsetHeight).toFixed(3);
+        if (cache.get(h) === p) continue;
+        cache.set(h, p);
+        h.style.setProperty("--out", p);
       }
     };
     raf = requestAnimationFrame(tick);
