@@ -444,7 +444,7 @@ export function Privacy() {
           <h2>Who we are</h2>
           <p>TREE PULP &amp; CO ("we", "us") provides SEO and digital marketing services. For questions about this policy, contact <a href={`mailto:${BRAND.email}`}>{BRAND.email}</a>.</p>
           <h2>Information we collect</h2>
-          <ul><li>Details you submit through our enquiry form: name, company, business email, website, service of interest, target market and project requirements.</li><li>Technical data such as browser type and pages visited, only where you consent to analytics cookies.</li></ul>
+          <ul><li>Details you submit through our enquiry form: name, company, email address, website, service of interest, target market and project requirements.</li><li>Technical data such as browser type and pages visited, only where you consent to analytics cookies.</li></ul>
           <h2>How we use it</h2>
           <p>We use enquiry details solely to respond to your enquiry and prepare proposals. We do not sell personal data or add you to marketing lists without consent. Enquiries sent through the form are delivered to our inbox by the form service FormSubmit (formsubmit.co).</p>
           <h2>Legal basis</h2>

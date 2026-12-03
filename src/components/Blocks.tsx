@@ -276,7 +276,6 @@ export function PostCard({ p }: { p: Post }) {
 
 type Fields = { name: string; company: string; email: string; website: string; service: string; market: string; message: string };
 const EMPTY: Fields = { name: "", company: "", email: "", website: "", service: "", market: "", message: "" };
-const FREE_MAIL = /@(gmail|yahoo|hotmail|outlook|icloud|aol|proton\.me|protonmail)\./i;
 
 export function ContactForm({ dark }: { dark?: boolean }) {
   const [f, setF] = useState<Fields>(EMPTY);
@@ -295,7 +294,6 @@ export function ContactForm({ dark }: { dark?: boolean }) {
     if (f.name.trim().length < 2) er.name = "Please enter your full name.";
     if (!f.company.trim()) er.company = "Please enter your company name.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) er.email = "Please enter a valid email.";
-    else if (FREE_MAIL.test(f.email)) er.email = "Please use your work email.";
     if (f.website && !/^(https?:\/\/)?[\w-]+(\.[\w-]+)+/.test(f.website)) er.website = "Please enter a valid URL.";
     if (!f.service) er.service = "Please choose a service.";
     if (f.message.trim().length < 20) er.message = "Please tell us a little more (20+ characters).";
@@ -344,7 +342,7 @@ export function ContactForm({ dark }: { dark?: boolean }) {
       <div className="grid gap-5 md:grid-cols-2">
         <div className="field"><label htmlFor="f-name">Full Name *</label><input id="f-name" autoComplete="name" value={f.name} onChange={set("name")} /><E k="name" /></div>
         <div className="field"><label htmlFor="f-company">Company Name *</label><input id="f-company" autoComplete="organization" value={f.company} onChange={set("company")} /><E k="company" /></div>
-        <div className="field"><label htmlFor="f-email">Work Email *</label><input id="f-email" type="email" autoComplete="email" value={f.email} onChange={set("email")} /><E k="email" /></div>
+        <div className="field"><label htmlFor="f-email">Email *</label><input id="f-email" type="email" autoComplete="email" value={f.email} onChange={set("email")} /><E k="email" /></div>
         <div className="field"><label htmlFor="f-web">Website URL</label><input id="f-web" type="url" placeholder="https://" value={f.website} onChange={set("website")} /><E k="website" /></div>
         <div className="field">
           <label htmlFor="f-svc">What do you need? *</label>
