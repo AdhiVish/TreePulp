@@ -7,6 +7,8 @@
  *    running JavaScript), plus sitemap.xml and robots.txt.
  * Keep this file free of imports so vite.config.ts can load it.
  *
+ * Location focus (2026-12-03): CHENNAI first, then other Indian cities
+ * (Bangalore, Mumbai, Delhi, Hyderabad, Pune, Coimbatore), then worldwide.
  * Keywords = the Shaffedits keyword themes (creative agency, digital marketing
  * agency, best creative agency, branding agency, content creation agency, video
  * & reels editing, Instagram reels agency, social media marketing agency, social
@@ -23,71 +25,73 @@ export const SITE_URL = "https://adhivish.github.io/TreePulp";
 export type PageSeo = { title: string; description: string };
 
 export const PAGES: Record<string, PageSeo> = {
-  // creative agency / digital marketing agency / best creative agency / content agency for startups
+  // creative agency / digital marketing agency / best creative agency in Chennai + Indian cities
   "/": {
-    title: "Tree Pulp & Co | Creative & Digital Marketing Agency for Growing Businesses",
+    title: "Tree Pulp & Co | Creative & Digital Marketing Agency in Chennai, India",
     description:
-      "Tree Pulp & Co is a creative and digital marketing agency for startups and growing businesses in the UK, USA, Europe and beyond: branding, SEO, backlinks, content, social media, websites and ads.",
+      "Tree Pulp & Co is a creative and digital marketing agency in Chennai for branding, SEO, backlinks, content, social media, websites and ads. Serving Bangalore, Mumbai, Delhi, Hyderabad and clients worldwide.",
   },
   "/about": {
-    title: "About Tree Pulp & Co | Creative & Digital Marketing Agency",
+    title: "About Tree Pulp & Co | Digital Marketing Agency in Chennai",
     description:
-      "Meet Tree Pulp & Co, a young creative and digital marketing agency. One team for branding, SEO, content, social media, websites and ads, for businesses worldwide.",
+      "Meet Tree Pulp & Co, a young creative and digital marketing agency in Chennai. One team for branding, SEO, content, social media, websites and ads, for businesses across India and worldwide.",
   },
   "/services": {
-    title: "Digital Marketing Services: Branding, SEO, Social Media & Ads | Tree Pulp & Co",
+    title: "Digital Marketing Services in Chennai: Branding, SEO, Social Media & Ads | Tree Pulp & Co",
     description:
-      "Eight digital marketing services under one roof: branding, SEO, backlink building, content creation, social media management, web design, Google & Meta ads and influencer marketing.",
+      "Eight digital marketing services in Chennai under one roof: branding, SEO, backlink building, content creation, social media management, web design, Google & Meta ads and influencer marketing.",
   },
-  // branding agency
+  // branding agency in Chennai
   "/services/branding-design": {
-    title: "Branding Agency: Logo, Brand Identity & Design | Tree Pulp & Co",
+    title: "Branding Agency in Chennai: Logo & Brand Identity Design | Tree Pulp & Co",
     description:
-      "Branding agency for startups and growing businesses: logo design, colours, fonts, brand voice and a simple brand guide, so your business is remembered everywhere.",
+      "Branding agency in Chennai for startups and growing businesses: logo design, colours, fonts, brand voice and a simple brand guide. Working with brands in Bangalore, Mumbai and across India.",
   },
-  // SEO agency / international SEO
+  // SEO agency / SEO company in Chennai + India + international SEO
   "/services/seo-optimization": {
-    title: "SEO Agency: SEO Services for the UK, USA & Europe | Tree Pulp & Co",
+    title: "SEO Agency in Chennai: SEO Services in India & Worldwide | Tree Pulp & Co",
     description:
-      "SEO services that get your business found on Google: keyword research, website check-ups, on-page SEO and international SEO for the UK, USA, Europe and more.",
+      "SEO company in Chennai that gets your business found on Google: keyword research, website check-ups, local SEO for Chennai, Bangalore, Mumbai, Delhi and Hyderabad, and international SEO.",
   },
-  // backlinks / link building agency
+  // backlinks / link building agency India
   "/services/backlink-acquisition": {
-    title: "Link Building Agency: Quality Backlinks & Guest Posts | Tree Pulp & Co",
+    title: "Link Building Agency in Chennai, India: Quality Backlinks | Tree Pulp & Co",
     description:
-      "Link building agency for real backlinks on trusted, relevant websites. Guest posts and outreach that lift your Google ranking, with every link reported.",
+      "Link building agency in Chennai, India for real backlinks on trusted, relevant websites. Guest posts and outreach that lift your Google ranking, with every link reported.",
   },
-  // content creation agency / video & reels editing / Instagram reels agency
+  // content creation agency / video & reels editing / Instagram reels agency in Chennai
   "/services/content-creation": {
-    title: "Content Creation Agency: Blogs, Video & Reels Editing | Tree Pulp & Co",
+    title: "Content Creation Agency in Chennai: Video & Reels Editing | Tree Pulp & Co",
     description:
-      "Content creation agency for blog posts, website copy, graphics, video editing and Instagram reels editing, written in your voice and made to be found on Google.",
+      "Content creation agency in Chennai for blog posts, website copy, graphics, video editing and Instagram reels editing, for brands in Chennai, Bangalore, Mumbai and across India.",
   },
-  // social media marketing agency / social media management services
+  // social media marketing agency / social media management services in Chennai
   "/services/social-media-management": {
-    title: "Social Media Marketing & Management Agency | Tree Pulp & Co",
+    title: "Social Media Marketing Agency in Chennai | Tree Pulp & Co",
     description:
-      "Social media management services: planning, post design, reels, posting on time and replying to followers. A social media marketing agency for startups and growing brands.",
+      "Social media management services in Chennai: planning, post design, reels, posting on time and replying to followers. A social media marketing agency for startups across India.",
   },
+  // website design company in Chennai
   "/services/web-design-development": {
-    title: "Website Design & Development Agency | Tree Pulp & Co",
+    title: "Website Design & Development Company in Chennai | Tree Pulp & Co",
     description:
-      "Fast, modern websites designed and built from scratch: mobile-ready, easy to update and set up to be found on Google from day one.",
+      "Website design company in Chennai building fast, modern websites from scratch: mobile-ready, easy to update and set up to be found on Google. For businesses across India and abroad.",
   },
-  // ad creative agency for D2C brands / Google & Meta ads
+  // Google ads / Meta ads agency in Chennai, ad creative agency for D2C brands
   "/services/google-meta-ads": {
-    title: "Google & Meta Ads Agency: Ad Creatives for D2C Brands | Tree Pulp & Co",
+    title: "Google & Meta Ads Agency in Chennai for D2C Brands | Tree Pulp & Co",
     description:
-      "Google, Facebook and Instagram ads that bring in customers: targeting, scroll-stopping ad creatives and testing. An ad creative agency for D2C brands and startups.",
+      "Google, Facebook and Instagram ads agency in Chennai: targeting, scroll-stopping ad creatives and testing. An ad creative agency for D2C brands and startups in India.",
   },
+  // influencer marketing agency in Chennai / India
   "/services/influencer-marketing": {
-    title: "Influencer Marketing Agency | Tree Pulp & Co",
+    title: "Influencer Marketing Agency in Chennai, India | Tree Pulp & Co",
     description:
-      "Influencer marketing campaigns with creators your customers follow: finding the right creators, agreeing the deal and managing the whole campaign.",
+      "Influencer marketing agency in Chennai: we find creators your customers follow across India, agree the deal and manage the whole campaign.",
   },
   "/insights": {
-    title: "Digital Marketing & SEO Blog | Tree Pulp & Co",
-    description: "Simple tips on SEO, backlinks, social media, ads and growing your business online.",
+    title: "Digital Marketing & SEO Blog | Tree Pulp & Co, Chennai",
+    description: "Simple tips on SEO, backlinks, social media, ads and growing your business online, from a digital marketing agency in Chennai.",
   },
   "/insights/what-makes-a-backlink-worth-earning": {
     title: "What Makes a Good Backlink? | Tree Pulp & Co",
@@ -106,8 +110,8 @@ export const PAGES: Record<string, PageSeo> = {
     description: "What every honest SEO and link building report should show you, and the warning signs that something is hidden.",
   },
   "/contact": {
-    title: "Contact Tree Pulp & Co | Get a Free Quote",
-    description: "Tell us about your business. We reply within one working day with a plan and price made for you.",
+    title: "Contact Tree Pulp & Co | Digital Marketing Agency in Chennai",
+    description: "Tell us about your business. Our Chennai team replies within one working day with a plan and price made for you.",
   },
   "/privacy-policy": {
     title: "Privacy & Cookie Policy | Tree Pulp & Co",
@@ -120,7 +124,25 @@ export const BUSINESS = {
   name: "Tree Pulp & Co",
   legalName: "TREE PULP & CO",
   email: "enquiries@treepulpandco.com",
-  areaServed: ["United Kingdom", "United States", "Europe", "Switzerland", "Middle East", "Asia", "Australia"],
+  // Chennai first (local SEO), then the Indian cities we target, then international markets
+  city: "Chennai",
+  region: "Tamil Nadu",
+  country: "IN",
+  areaServed: [
+    { type: "City", name: "Chennai" },
+    { type: "City", name: "Bangalore" },
+    { type: "City", name: "Mumbai" },
+    { type: "City", name: "Delhi" },
+    { type: "City", name: "Hyderabad" },
+    { type: "City", name: "Pune" },
+    { type: "City", name: "Coimbatore" },
+    { type: "Country", name: "India" },
+    { type: "Place", name: "United Kingdom" },
+    { type: "Place", name: "United States" },
+    { type: "Place", name: "Europe" },
+    { type: "Place", name: "Middle East" },
+    { type: "Place", name: "Australia" },
+  ],
   services: [
     "Branding & Design",
     "SEO",
@@ -148,7 +170,8 @@ export function structuredData(siteUrl: string) {
       url: `${siteUrl}/`,
       logo: `${siteUrl}/favicon.svg`,
       email: b.email,
-      areaServed: b.areaServed.map((name) => ({ "@type": "Place", name })),
+      address: { "@type": "PostalAddress", addressLocality: b.city, addressRegion: b.region, addressCountry: b.country },
+      areaServed: b.areaServed.map(({ type, name }) => ({ "@type": type, name })),
       knowsAbout: b.services,
       hasOfferCatalog: {
         "@type": "OfferCatalog",
