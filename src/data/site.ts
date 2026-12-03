@@ -8,8 +8,8 @@ export const BRAND = {
   name: "TREE PULP & CO",
   short: "Tree Pulp & Co",
   tagline: "We help businesses grow online — with great design, smart marketing and real results.",
-  // PLACEHOLDERS: replace with the client's real domain + business email before launch
-  domain: "https://www.treepulpandco.com",
+  // the live domain
+  domain: "https://treepulpandco.com",
   email: "treepulpco@gmail.com",
   phone: "+91 95857 55594",
   phoneHref: "tel:+919585755594",

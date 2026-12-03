@@ -19,8 +19,8 @@
  * Each keyword group is mapped to the ONE page that should rank for it.
  */
 
-/** Public address. CHANGE to the real domain (e.g. "https://www.treepulpandco.com") at launch. */
-export const SITE_URL = "https://adhivish.github.io/TreePulp";
+/** Public address: the live domain (treepulpandco.com, bought by the client 2026-12-03). */
+export const SITE_URL = "https://treepulpandco.com";
 
 export type PageSeo = { title: string; description: string };
 
