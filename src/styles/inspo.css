@@ -391,3 +391,44 @@ main section[data-rail="Intro"] h1 { max-width: 12ch; }
 .d-globe .d-col { width: min(40vw, 520px); }
 .d-globe-pills { margin-top: 26px; }
 @media (max-width: 900px) { .d-globe .d-col { width: 100%; } .d-globe { justify-content: flex-end; } }
+/* =====================================================================
+   SCROLL FX (ScrollFX.tsx): content follows the scrollbar, both ways.
+   --e = 0→1 entering, --x = 0→1 leaving at the top. Only with html.scrub.
+   ===================================================================== */
+html.scrub .sx-item, html.scrub .sx.in .sx-item {
+  transition: none;
+  opacity: calc(var(--e, 0) * (1 - var(--x, 0)));
+  filter: blur(calc((1 - var(--e, 0)) * 12px + var(--x, 0) * 8px));
+  transform: translate3d(0, calc((1 - var(--e, 0)) * 90px - var(--x, 0) * 70px), 0) scale(calc(1 - var(--x, 0) * 0.08));
+  will-change: transform, opacity;
+}
+/* service tiles tip up out of the floor as they come in (hover tilt kept) */
+html.scrub .tile.sx-item, html.scrub .sx.in .tile.sx-item {
+  transition: transform 0.12s linear, box-shadow 0.4s;
+  transform: perspective(1200px) translateY(calc((1 - var(--e, 0)) * 160px)) rotateX(calc((1 - var(--e, 0)) * 34deg + var(--rx, 0deg))) rotateY(var(--ry, 0deg)) scale(calc(0.88 + var(--e, 0) * 0.12));
+  transform-origin: 50% 100%;
+  filter: none;
+}
+/* headlines build word by word, each word turning up into place */
+html.scrub .has-words, html.scrub .sx.in .has-words {
+  opacity: calc(1 - var(--x, 0));
+  filter: none;
+  transform: translate3d(0, calc(var(--x, 0) * -80px), 0);
+}
+html.scrub .has-words .w {
+  --wp: clamp(0, calc((var(--e, 0) * (var(--wn, 1) + 2) - var(--wi, 0)) / 2), 1);
+  display: inline-block;
+  opacity: var(--wp);
+  transform: perspective(700px) translateY(calc((1 - var(--wp)) * 0.75em)) rotateX(calc((1 - var(--wp)) * -85deg));
+  transform-origin: 50% 100%;
+}
+/* hero: the words drift apart and blur as you scroll away */
+html.scrub .d-hero .has-words .w {
+  translate: calc((var(--wi, 0) - (var(--wn, 1) - 1) / 2) * var(--out, 0) * 0.9em) calc(var(--out, 0) * -0.4em);
+  filter: blur(calc(var(--out, 0) * 8px));
+}
+html.scrub .d-hero .has-words { opacity: calc(1 - var(--out, 0) * 0.9); transform: scale(calc(1 + var(--out, 0) * 0.25)); }
+@media (max-width: 900px) {
+  html.scrub .sx-item, html.scrub .sx.in .sx-item { filter: none; }
+  html.scrub .d-hero .has-words .w { filter: none; }
+}

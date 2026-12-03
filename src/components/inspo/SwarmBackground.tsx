@@ -94,6 +94,8 @@ export function SwarmBackground() {
 
     let raf = 0;
     let last = performance.now();
+    let lastY = window.scrollY;
+    let vel = 0;
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       const dt = Math.min(0.1, (now - last) / 1000);
@@ -109,13 +111,19 @@ export function SwarmBackground() {
             if (s < centres[i + 1]) {
               const f = (s - centres[i]) / Math.max(1, centres[i + 1] - centres[i]);
               // hold the shape while reading, morph in the gap between sections
-              target = i + smooth(0.32, 0.88, f);
+              target = i + smooth(0.12, 0.92, f);
               break;
             }
           }
       }
       q = target;
-      qs += (q - qs) * (reduced ? 1 : 1 - Math.exp(-dt * 1.3));
+      // follows the scrollbar closely (scrubbed, reversible), just smoothed enough to feel silky
+      qs += (q - qs) * (reduced ? 1 : 1 - Math.exp(-dt * 4.5));
+      // scroll speed in screens per second (smoothed), and a turn driven by page position
+      const vh = window.innerHeight || 1;
+      const rawV = dt > 0 ? (s - lastY) / dt / vh : 0;
+      lastY = s;
+      vel += (Math.max(-4, Math.min(4, rawV)) - vel) * (1 - Math.exp(-dt * 8));
       const i0 = Math.min(n - 1, Math.floor(qs));
       const i1 = Math.min(n - 1, i0 + 1);
       const ft = qs - i0;
@@ -126,6 +134,8 @@ export function SwarmBackground() {
         t: ft,
         side: A.side + (B.side - A.side) * ft,
         bright: A.bright + (B.bright - A.bright) * ft,
+        vel,
+        spin: (s / vh) * 0.32,
       };
       if (flow) {
         flow.t = Math.min(1, flow.t + dt / 2.2);

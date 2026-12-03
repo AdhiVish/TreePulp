@@ -11,6 +11,7 @@ const About = page("About"), ServicesIndex = page("ServicesIndex"), ServicePage 
 import { CookieConsent } from "@/components/Layout";
 import { PillHeader } from "@/components/inspo/PillHeader";
 import { SwarmBackground } from "@/components/inspo/SwarmBackground";
+import { ScrollFX } from "@/components/inspo/ScrollFX";
 import { Curtain } from "@/components/inspo/Curtain";
 import { Finale } from "@/components/inspo/Finale";
 import { motion } from "motion/react";
@@ -47,6 +48,7 @@ function Shell() {
     <>
       <ScrollReset />
       <SwarmBackground />
+      <ScrollFX />
       <PillHeader />
       <Curtain />
       <main>

@@ -180,6 +180,8 @@ const vertex = /* glsl */ `
   uniform float uAspect;
   uniform vec2 uWave;       // click position (NDC)
   uniform float uWaveT;     // seconds since the click (large = none)
+  uniform float uScrollV;   // scroll speed (screens per second, signed, smoothed)
+  uniform float uSpin;      // turn of the shape driven by how far you've scrolled
   varying vec3 vColor;
   varying float vAlpha;
 
@@ -464,6 +466,16 @@ const vertex = /* glsl */ `
     p.y += flight * sin(aRand * 40.0 + uTime) * 0.25;
     p.xy += uMouse * 0.16 * (0.5 + aRand);
 
+    // --- scroll: the page position turns the shape, the scroll speed blows it about ---
+    p.xz = rot(uSpin) * p.xz;
+    float sv = clamp(uScrollV, -3.0, 3.0);
+    float sp = abs(sv);
+    // each particle lags behind by its own amount -> streaks / rain trailing the scroll
+    p.y += sv * (0.25 + aRand * aRand * 2.4);
+    // the cloud loosens and swirls while you scroll fast
+    p.xz = rot(sv * (aRand - 0.5) * 1.6) * p.xz;
+    p *= 1.0 + sp * (0.06 + aRand * 0.22);
+
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
 
     // --- the cursor: particles are blown away from it and fly off, each at its own
@@ -500,12 +512,12 @@ const vertex = /* glsl */ `
     float wb = (abs(uB - 6.0) < 0.5 || abs(uB - 8.0) < 0.5) ? t : 0.0;
     float core = (wa + wb) * exp(-dot(p, p) * 2.2);
     col = mix(col, vec3(1.0, 0.92, 0.98), core * 0.8);
-    vColor = col * (1.0 + flight * 0.35) + vec3(0.35, 0.3, 0.55) * glowNear;
+    vColor = col * (1.0 + flight * 0.35 + min(sp, 2.0) * 0.35) + vec3(0.35, 0.3, 0.55) * glowNear;
 
     gl_PointSize = (0.018 + aRand * 0.026 + core * 0.03) * (1.0 + glowNear * 0.9) * uScale / -mv.z;
     float tw = 0.7 + 0.3 * sin(uTime * (1.0 + aRand * 2.0) + aRand * 40.0);
     // near the cursor even the dimmed swarm wakes up
-    vAlpha = tw * uDensity * (0.55 + core * 0.6) * mix(uBright, 1.0, min(1.0, glowNear) * 0.7);
+    vAlpha = tw * uDensity * (0.55 + core * 0.6) * mix(uBright, 1.0, min(1.0, glowNear + sp * 0.35) * 0.7);
   }
 `;
 const fragment = /* glsl */ `
@@ -518,7 +530,7 @@ const fragment = /* glsl */ `
   }
 `;
 
-export type SwarmState = { a: number; b: number; t: number; side: number; bright: number };
+export type SwarmState = { a: number; b: number; t: number; side: number; bright: number; vel?: number; spin?: number };
 export type Swarm = { set: (s: SwarmState) => void; destroy: () => void };
 
 export function startSwarm(canvas: HTMLCanvasElement): Swarm {
@@ -560,17 +572,22 @@ export function startSwarm(canvas: HTMLCanvasElement): Swarm {
     uAspect: { value: 1 },
     uWave: { value: new THREE.Vector2(9, 9) },
     uWaveT: { value: 99 },
+    uScrollV: { value: 0 },
+    uSpin: { value: 0 },
   };
   const mat = new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment, uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
   scene.add(new THREE.Points(geo, mat));
 
   const size = { w: 1, h: 1 };
+  let baseZ = 8.2;
+  let fly = 0;
   const resize = () => {
     size.w = canvas.clientWidth;
     size.h = canvas.clientHeight;
     renderer.setSize(size.w, size.h, false);
     camera.aspect = size.w / size.h;
-    camera.position.z = size.w < size.h ? 8.2 * Math.min(1.9, (size.h / size.w) * 0.9) : 8.2;
+    baseZ = size.w < size.h ? 8.2 * Math.min(1.9, (size.h / size.w) * 0.9) : 8.2;
+    camera.position.z = baseZ;
     camera.updateProjectionMatrix();
     uniforms.uAspect.value = size.w / size.h;
     uniforms.uScale.value = (size.h * dpr) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
@@ -647,6 +664,14 @@ export function startSwarm(canvas: HTMLCanvasElement): Swarm {
     const m = uniforms.uMouse.value;
     m.x += (tmx - m.x) * (1 - Math.exp(-dt * 2.5));
     m.y += (tmy - m.y) * (1 - Math.exp(-dt * 2.5));
+    // scroll speed + scroll-driven turn
+    const sv = reduced ? 0 : target.vel ?? 0;
+    uniforms.uScrollV.value += (sv - uniforms.uScrollV.value) * (1 - Math.exp(-dt * 4));
+    uniforms.uSpin.value += ((reduced ? 0 : target.spin ?? 0) - uniforms.uSpin.value) * (1 - Math.exp(-dt * 5));
+    // between two different shapes the camera flies into the cloud and out the other side
+    const flyT = target.a !== target.b && !reduced ? Math.sin(Math.PI * target.t) : 0;
+    fly += (flyT - fly) * (1 - Math.exp(-dt * 6));
+    camera.position.z = baseZ * (1 - 0.5 * fly);
     // slide the swarm to one side of the screen (+1 right, -1 left)
     camera.setViewOffset(size.w, size.h, -side * 0.28 * size.w, 0, size.w, size.h);
     renderer.render(scene, camera);
