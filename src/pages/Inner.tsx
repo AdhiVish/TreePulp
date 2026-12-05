@@ -1,6 +1,6 @@
 import { Link, Navigate, useParams } from "react-router";
 import { motion } from "motion/react";
-import { ArrowRight, ArrowUpRight, Ban, Check, Clock, Globe2, Lock, Mail, Phone, ShieldCheck } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Ban, Check, Clock, Globe2, Lock, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
 import { BRAND, CASES, HOME_FAQS, POSTS, SERVICES, fmtDate, svc } from "@/data/site";
 import { SITE_URL } from "@/data/seo";
 import { BtnLink, IconTile, Reveal, SectionHead, Seo, SpotGroup } from "@/lib/ui";
@@ -409,6 +409,16 @@ export function ContactPage() {
               <a href={BRAND.phoneHref} className="font-h mt-1 block text-[19px] font-bold hover:text-violet">{BRAND.phone}</a>
             </div>
             <div className="card !transform-none p-7">
+              <MapPin className="text-violet" /><p className="mt-4 text-[13px] text-mut">Visit our office</p>
+              <address className="font-h mt-1 text-[17px] leading-snug font-bold not-italic">
+                {BRAND.addressLine}
+              </address>
+              <div className="mt-4 overflow-hidden rounded-[16px] border border-white/10" style={{ filter: "grayscale(1) invert(.92) hue-rotate(200deg)" }}>
+                <iframe title="Tree Pulp & Co office on Google Maps" src={BRAND.mapEmbed} className="block h-[200px] w-full" loading="lazy" referrerPolicy="no-referrer-when-downgrade" style={{ border: 0 }} />
+              </div>
+              <a href={BRAND.mapUrl} target="_blank" rel="noopener" className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-semibold text-violet hover:underline">Get directions <ArrowUpRight size={15} /></a>
+            </div>
+            <div className="card !transform-none p-7">
               <p className="font-h text-[19px] font-bold tracking-[-0.02em]">What happens next</p>
               <ol className="mt-5 flex flex-col gap-4">
                 {["We read your message and look at your website", "We have a short call to understand your goals", "You get a clear plan and price"].map((x, i) => (
@@ -442,7 +452,7 @@ export function Privacy() {
         <div className="wrap prose-tp max-w-[780px]">
           <p><strong>Last updated:</strong> {fmtDate("2026-11-30")}</p>
           <h2>Who we are</h2>
-          <p>TREE PULP &amp; CO ("we", "us") provides SEO and digital marketing services. For questions about this policy, contact <a href={`mailto:${BRAND.email}`}>{BRAND.email}</a>.</p>
+          <p>TREE PULP &amp; CO ("we", "us") provides SEO and digital marketing services. For questions about this policy, contact <a href={`mailto:${BRAND.email}`}>{BRAND.email}</a> or write to us at {BRAND.addressLine}, Tamil Nadu, India.</p>
           <h2>Information we collect</h2>
           <ul><li>Details you submit through our enquiry form: name, company, email address, website, service of interest, target market and project requirements.</li><li>Technical data such as browser type and pages visited, only where you consent to analytics cookies.</li></ul>
           <h2>How we use it</h2>

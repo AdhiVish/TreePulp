@@ -126,6 +126,8 @@ export const BUSINESS = {
   email: "treepulpco@gmail.com",
   phone: "+91-95857-55594",
   // Chennai first (local SEO), then the Indian cities we target, then international markets
+  street: "No. 33/69, 2nd Floor, Moore Street, Mannady",
+  postcode: "600001",
   city: "Chennai",
   region: "Tamil Nadu",
   country: "IN",
@@ -172,7 +174,7 @@ export function structuredData(siteUrl: string) {
       logo: `${siteUrl}/favicon.svg`,
       email: b.email,
       telephone: b.phone,
-      address: { "@type": "PostalAddress", addressLocality: b.city, addressRegion: b.region, addressCountry: b.country },
+      address: { "@type": "PostalAddress", streetAddress: b.street, postalCode: b.postcode, addressLocality: b.city, addressRegion: b.region, addressCountry: b.country },
       areaServed: b.areaServed.map(({ type, name }) => ({ "@type": type, name })),
       knowsAbout: b.services,
       hasOfferCatalog: {

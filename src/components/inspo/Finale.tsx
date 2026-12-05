@@ -82,6 +82,9 @@ export function Finale({ onCookies }: { onCookies: () => void }) {
           <a href={BRAND.phoneHref} className="l-mail">
             {BRAND.phone}
           </a>
+          <a href={BRAND.mapUrl} target="_blank" rel="noopener" className="l-addr">
+            {BRAND.addressLine}
+          </a>
         </div>
       </div>
       <div className="l-wrap l-cols">

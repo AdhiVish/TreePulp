@@ -122,6 +122,9 @@ export function PillHeader() {
             <a href={BRAND.phoneHref} className="ph-mail" tabIndex={open ? 0 : -1}>
               {BRAND.phone}
             </a>
+            <a href={BRAND.mapUrl} target="_blank" rel="noopener" className="ph-addr" tabIndex={open ? 0 : -1}>
+              {BRAND.addressLine}
+            </a>
           </div>
         </div>
       </div>

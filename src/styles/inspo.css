@@ -432,3 +432,10 @@ html.scrub .d-hero .has-words { opacity: calc(1 - var(--out, 0) * 0.9); transfor
   html.scrub .sx-item, html.scrub .sx.in .sx-item { filter: none; }
   html.scrub .d-hero .has-words .w { filter: none; }
 }
+
+/* office address (footer + menu) */
+.l-addr { display: block; max-width: 300px; margin-top: 4px; font-size: 13.5px; line-height: 1.5; color: rgba(255, 255, 255, 0.6); }
+.l-addr:hover { color: var(--lilac); }
+.ph-addr { display: block; max-width: 280px; margin-top: 14px; font-size: 13px; line-height: 1.5; opacity: .7; }
+.ph-addr:hover { opacity: 1; }
+.ph-mail + .ph-mail { display: block; width: fit-content; margin-top: 10px; }

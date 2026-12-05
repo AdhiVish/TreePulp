@@ -13,6 +13,18 @@ export const BRAND = {
   email: "treepulpco@gmail.com",
   phone: "+91 95857 55594",
   phoneHref: "tel:+919585755594",
+  // office address (from the client's business card, 2026-12-05)
+  address: {
+    street: "No. 33/69, 2nd Floor, Moore Street",
+    area: "Mannady",
+    city: "Chennai",
+    postcode: "600001",
+    region: "Tamil Nadu",
+    country: "India",
+  },
+  addressLine: "No. 33/69, 2nd Floor, Moore Street, Mannady, Chennai 600001",
+  mapUrl: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("33/69 Moore Street, Mannady, Chennai 600001"),
+  mapEmbed: "https://www.google.com/maps?q=" + encodeURIComponent("Moore Street, Mannady, Chennai 600001") + "&output=embed",
   // Form handler (Formspree / Web3Forms / WordPress endpoint). Empty = opens the visitor's mail app.
   formEndpoint: "https://formsubmit.co/ajax/treepulpco@gmail.com",
   markets: ["Europe", "United States", "United Kingdom", "Switzerland", "Middle East", "Asia", "Australia"],
